@@ -29,28 +29,54 @@ class TextProvider(Protocol):
 class VisionProvider(Protocol):
     async def describe(self, prompt: str, image: Path) -> ModelResult: ...
 
+    async def describe_many(self, prompt: str, frames: list[dict]) -> ModelResult: ...
+
 
 class ProviderError(Exception):
     """Ошибка без тела ответа и URL: они могут содержать чувствительные данные."""
 
+    def __init__(self, message, status_code=None):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class ProviderOutputLimit(ProviderError):
+    """Модель остановилась до завершения структурированного ответа."""
+
 
 class OpenAICompatible:
-    def __init__(self, client: httpx.AsyncClient, base_url: str, api_key: str, model: str, provider: str):
+    def __init__(self, client: httpx.AsyncClient, base_url: str, api_key: str, model: str, provider: str, chat_options=None):
         if not all((base_url, api_key, model, provider)):
             raise ValueError("Не заданы настройки провайдера")
         self.client, self.base_url, self.model, self.provider = client, base_url.rstrip("/"), model, provider
-        self.headers = {"Authorization": f"Bearer {api_key}"}
+        self.chat_options = chat_options or {}
+        self.headers = {"Authorization": f"Bearer {api_key}", "User-Agent": "reels-router/0.1"}
 
     async def _post(self, path, **kwargs):
         try:
-            response = await self.client.post(self.base_url + path, headers=self.headers, **kwargs)
+            for attempt in range(4):
+                response = await self.client.post(self.base_url + path, headers=self.headers, **kwargs)
+                if response.status_code != 429 or attempt == 3:
+                    break
+                # Ошибка размера не лечится ожиданием: вызывающий уменьшит бюджет.
+                try:
+                    message = str(response.json().get('error', {}).get('message', ''))
+                except ValueError:
+                    message = ''
+                if 'request too large' in message.lower():
+                    raise ProviderError('Превышен бюджет токенов запроса', 413)
+                try:
+                    delay = float(response.headers.get('retry-after', '30'))
+                except ValueError:
+                    delay = 30
+                await asyncio.sleep(max(1, min(delay, 60)))
             response.raise_for_status()
             payload = response.json()
             if not isinstance(payload, dict):
                 raise ValueError("Ожидался JSON-объект")
             return payload
         except httpx.HTTPStatusError as exc:
-            raise ProviderError(f"Провайдер вернул HTTP {exc.response.status_code}") from None
+            raise ProviderError(f"Провайдер вернул HTTP {exc.response.status_code}", exc.response.status_code) from None
         except (httpx.RequestError, ValueError):
             raise ProviderError("Провайдер недоступен или вернул некорректный JSON") from None
 
@@ -62,10 +88,12 @@ class OpenAICompatible:
             raise ProviderError("В ответе ASR нет текста")
         return ModelResult(data["text"], self.model, self.provider, data.get("usage"), data.get("segments"))
 
-    async def _chat(self, content) -> ModelResult:
+    async def _chat(self, content, **options) -> ModelResult:
         data = await self._post("/chat/completions", json={"model": self.model,
-                                "messages": [{"role": "user", "content": content}]})
+                                "messages": [{"role": "user", "content": content}], **self.chat_options, **options})
         try:
+            if data['choices'][0].get('finish_reason') == 'length':
+                raise ProviderOutputLimit('Ответ модели обрезан по лимиту токенов')
             text = data["choices"][0]["message"]["content"]
             if not isinstance(text, str):
                 raise TypeError
@@ -80,3 +108,23 @@ class OpenAICompatible:
         encoded = base64.b64encode(await asyncio.to_thread(image.read_bytes)).decode("ascii")
         return await self._chat([{"type": "text", "text": prompt},
                                  {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + encoded}}])
+
+    async def describe_many(self, prompt: str, frames: list[dict]) -> ModelResult:
+        if len(frames) > 3:
+            raise ValueError('Максимум три кадра в запросе')
+        content = [{"type": "text", "text": prompt}]
+        size = len(prompt.encode('utf-8'))
+        for frame in frames:
+            raw = await asyncio.to_thread(frame['path'].read_bytes)
+            size += len(raw) * 4 // 3
+            if size > 18_000_000:
+                raise ValueError('Изображения превышают бюджет запроса')
+            if not raw.startswith(b'\xff\xd8\xff'):
+                raise ValueError('Ожидается JPEG от frame worker')
+            encoded = base64.b64encode(raw).decode('ascii')
+            label = (f"Slide source_id={frame['id']}; slide_index={frame['slide_index']}"
+                     if "slide_index" in frame else f"Frame source_id={frame['id']}; time_s={frame['time_s']}")
+            content += [{"type": "text", "text": label},
+                        {"type": "image_url", "image_url": {"url": 'data:image/jpeg;base64,' + encoded}}]
+        options = {'max_completion_tokens': 4000, **self.chat_options}
+        return await self._chat(content, response_format={"type": "json_object"}, temperature=0.1, **options)

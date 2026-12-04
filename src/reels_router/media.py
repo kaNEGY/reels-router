@@ -5,6 +5,9 @@ import json
 import os
 import signal
 from pathlib import Path
+from urllib.parse import urlsplit
+
+from .carousel import prepare_carousel
 
 
 async def run_command(*args, timeout):
@@ -28,6 +31,8 @@ async def run_command(*args, timeout):
 
 
 async def prepare(url, folder, settings):
+    if urlsplit(url).path.startswith("/p/"):
+        return await prepare_carousel(url, folder, settings)
     folder = Path(folder)
     cmd = ["yt-dlp", "--no-playlist", "--no-progress", "--no-warnings", "--write-info-json",
            "--max-filesize", str(settings.max_download_bytes), "--output", str(folder / "video.%(ext)s")]

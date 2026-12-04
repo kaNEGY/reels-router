@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class CreateJob(BaseModel):
-    urls: list[str] = Field(min_length=1, max_length=10)
+    urls: list[str] = Field(min_length=1, max_length=10, description="Instagram Reels (/reel/) и фотопубликации (/p/)")
     context: str | None = Field(default=None, max_length=2000)
 
     @field_validator("urls")
@@ -20,12 +20,12 @@ class CreateJob(BaseModel):
             if (
                 parts.scheme != "https"
                 or parts.netloc.lower() not in {"instagram.com", "www.instagram.com"}
-                or not re.fullmatch(r"/reel/[A-Za-z0-9_-]+/?", parts.path)
+                or not re.fullmatch(r"/(?:reel|p)/[A-Za-z0-9_-]+/?", parts.path)
             ):
-                raise ValueError("Ожидается HTTPS-ссылка на Instagram Reel")
+                raise ValueError("Ожидается HTTPS-ссылка на Instagram Reel или фотопубликацию")
             result.append("https://www.instagram.com" + parts.path.rstrip("/") + "/")
         if len(set(result)) != len(result):
-            raise ValueError("Ссылки на ролики не должны повторяться")
+            raise ValueError("Ссылки на публикации не должны повторяться")
         return result
 
 

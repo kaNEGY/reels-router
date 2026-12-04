@@ -45,7 +45,7 @@ async def handle(event, repository, storage, settings):
             if attempt < 2:
                 await asyncio.sleep(2 ** attempt)
     # Не записываем сообщение исключения: оно может содержать временные URL или секреты.
-    await repository.finish_media(event, [], error="Не удалось обработать видео после 3 попыток")
+    await repository.finish_media(event, [], error="Не удалось обработать публикацию после 3 попыток")
 
 
 async def consume(consumer, repository, storage, settings, handler=handle):

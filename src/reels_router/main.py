@@ -115,9 +115,11 @@ async def lifespan(app: FastAPI):
         app.state.settings = settings
         app.state.publisher = asyncio.create_task(publish_loop(app.state.repository, producer))
         app.state.coordinator = asyncio.create_task(coordinate_loop(app.state.repository, consumer,
-                                                                    settings.kafka_topic_frames, settings.kafka_topic_asr,
-                                                                    settings.kafka_topic_vlm, settings.kafka_topic_llm,
-                                                                    settings.kafka_topic_geo))
+                                                                    settings.kafka_topic_frames,
+                                                                    settings.kafka_topic_asr if asr_consumer else None,
+                                                                    settings.kafka_topic_vlm if vlm_consumer else None,
+                                                                    settings.kafka_topic_llm if llm_consumer else None,
+                                                                    settings.kafka_topic_geo if geo_consumer else None))
         app.state.tasks = [app.state.publisher, app.state.coordinator]
         if asr_consumer:
             provider = OpenAICompatible(client, settings.asr_base_url, settings.asr_api_key,
@@ -134,10 +136,18 @@ async def lifespan(app: FastAPI):
             app.state.tasks.append(asyncio.create_task(consume(vlm_consumer, app.state.repository,
                                                               Storage(settings), settings, handler=vlm_handler)))
         if llm_consumer:
-            llm_provider = OpenAICompatible(client, settings.llm_base_url, settings.llm_api_key,
-                                            settings.llm_model, settings.llm_provider)
+            extraction_options = {'max_completion_tokens': settings.extraction_max_output_tokens}
+            if settings.extraction_reasoning_effort:
+                extraction_options['reasoning_effort'] = settings.extraction_reasoning_effort
+            extraction_provider = OpenAICompatible(
+                client, settings.vlm_base_url if vlm_consumer else settings.llm_base_url,
+                settings.vlm_api_key if vlm_consumer else settings.llm_api_key,
+                settings.vlm_model if vlm_consumer else settings.llm_model,
+                settings.vlm_provider if vlm_consumer else settings.llm_provider, extraction_options)
             async def llm_handler(event, repository, storage, worker_settings):
-                await handle_llm(event, repository, storage, worker_settings, llm_provider)
+                # Совместный запрос требует vision-модели, когда есть кадры.
+                await handle_llm(event, repository, storage, worker_settings,
+                                 extraction_provider)
             app.state.tasks.append(asyncio.create_task(consume(llm_consumer, app.state.repository,
                                                               Storage(settings), settings, handler=llm_handler)))
         if geo_consumer:

@@ -1,5 +1,6 @@
 """Настройки процесса без секретов в исходном коде."""
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -45,9 +46,13 @@ class Settings(BaseSettings):
     max_download_bytes: int = 104857600
     stage_timeout_seconds: int = 600
     instagram_cookies_file: str = ""
+    carousel_max_side: int = Field(default=1280, gt=0)
     gemma_model: str = "google/embeddinggemma-2"
     gemma_cpu_threads: int = 3
-    frame_top_k: int = 10
+    frame_top_k: int = 3
+    extraction_top_n: int = 3
+    extraction_max_output_tokens: int = 4000
+    extraction_reasoning_effort: str = ""
     asr_provider: str = ""
     asr_base_url: str = ""
     asr_api_key: str = ""

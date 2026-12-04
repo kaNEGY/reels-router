@@ -212,7 +212,7 @@ class Repository:
             )
             if not inserted:
                 return False
-            if event["type"] == "frames.completed" and vlm_topic:
+            if event["type"] == "frames.completed" and vlm_topic and not llm_topic:
                 command_id = uuid4()
                 command = {**event, "event_id": str(command_id), "stage_id": str(uuid4()),
                            "type": "vlm.requested", "attempt": 1,
@@ -236,7 +236,7 @@ class Repository:
                 await conn.execute("UPDATE reels_router.videos SET status='partial' WHERE id=$1", event["video_id"])
                 await self.refresh_job(conn, event["job_id"])
                 return True
-            if llm_topic and event["type"] in {"asr.completed", "asr.failed", "vlm.completed", "vlm.failed", "frames.failed"}:
+            if llm_topic and event["type"] in {"asr.completed", "asr.failed", "vlm.completed", "vlm.failed", "frames.failed", "frames.completed"}:
                 await conn.fetchval("SELECT id FROM reels_router.videos WHERE id=$1 FOR UPDATE", event["video_id"])
                 statuses = await conn.fetch(
                     "SELECT kind,status FROM reels_router.stages WHERE video_id=$1 ORDER BY finished_at", event["video_id"]
@@ -247,10 +247,8 @@ class Repository:
                        JOIN reels_router.stages s ON s.id=a.stage_id WHERE s.video_id=$1 AND a.kind='audio')""",
                     event["video_id"],
                 )
-                frames_done = statuses.get("frames") == "failed" or (
-                    statuses.get("frames") == "completed" and statuses.get("vlm") in {"completed", "failed"}
-                )
-                if not frames_done or (has_audio and statuses.get("asr") not in {"completed", "failed"}):
+                frames_done = statuses.get("frames") in {"completed", "failed"}
+                if not frames_done or (has_audio and asr_topic and statuses.get("asr") not in {"completed", "failed"}):
                     return False
                 exists = await conn.fetchval(
                     """SELECT EXISTS(SELECT 1 FROM reels_router.outbox
@@ -260,8 +258,8 @@ class Repository:
                     return False
                 inputs = await conn.fetch(
                     """SELECT a.id FROM reels_router.artifacts a JOIN reels_router.stages s ON s.id=a.stage_id
-                       WHERE s.video_id=$1 AND a.kind=ANY($2::text[])""", event["video_id"],
-                    ["metadata", "transcript", "frame_descriptions"],
+                       WHERE s.video_id=$1 AND (a.kind=ANY($2::text[]) OR a.kind ~ '^frame_[0-9]+$')""", event["video_id"],
+                    ["metadata", "transcript", "frame_descriptions", "frames_manifest"],
                 )
                 command_id = uuid4()
                 command = {**event, "event_id": str(command_id), "stage_id": str(uuid4()),
@@ -275,15 +273,20 @@ class Repository:
                 return True
             if event["type"] != "media.completed":
                 return False
+            is_carousel = event.get("media_type") == "carousel"
+            if is_carousel and not llm_topic:
+                await conn.execute("UPDATE reels_router.videos SET status='partial' WHERE id=$1", event["video_id"])
+                await self.refresh_job(conn, event["job_id"])
+                return True
             command_id, stage_id = uuid4(), uuid4()
             command = {**event, "event_id": str(command_id), "stage_id": str(stage_id),
-                       "type": "frames.requested", "attempt": 1,
+                       "type": "llm.requested" if is_carousel else "frames.requested", "attempt": 1,
                        "created_at": datetime.now(timezone.utc).isoformat()}
             await conn.execute(
                 "INSERT INTO reels_router.outbox (id,topic,message_key,payload) VALUES ($1,$2,$3,$4::jsonb)",
-                command_id, frames_topic, str(event["video_id"]), json.dumps(command),
+                command_id, llm_topic if is_carousel else frames_topic, str(event["video_id"]), json.dumps(command),
             )
-            if asr_topic and await conn.fetchval(
+            if not is_carousel and asr_topic and await conn.fetchval(
                 "SELECT EXISTS(SELECT 1 FROM reels_router.artifacts WHERE id=ANY($1::uuid[]) AND kind='audio')",
                 event["artifact_ids"],
             ):
@@ -367,6 +370,8 @@ class Repository:
             output = {**event, "event_id": str(event_id), "type": "media.failed" if error else "media.completed",
                       "artifact_ids": [str(record["id"]) for record in records],
                       "created_at": datetime.now(timezone.utc).isoformat()}
+            if any(record["kind"] == "slides_manifest" for record in records):
+                output["media_type"] = "carousel"
             await conn.execute(
                 "INSERT INTO reels_router.outbox (id,topic,message_key,payload) VALUES ($1,$2,$3,$4::jsonb)",
                 event_id, self.events_topic, str(event["video_id"]), json.dumps(output),

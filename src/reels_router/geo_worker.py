@@ -60,7 +60,10 @@ async def handle_geo(event, repository, storage, settings, provider):
                 mentions = json.loads(path.read_text(encoding="utf-8"))["places"]
                 places = []
                 for mention in mentions:
-                    candidates = await provider.search(mention["name"])
+                    query = mention['name']
+                    if mention.get('context'):
+                        query += ', ' + mention['context']
+                    candidates = await provider.search(query)
                     places.append({**mention, "candidates": candidates})
             await repository.finish_geo(event, places)
             return
