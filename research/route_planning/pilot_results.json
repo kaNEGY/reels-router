@@ -1,0 +1,1770 @@
+{
+  "ortools": "9.15.6755",
+  "minutes_rounded_up": true,
+  "timezone": "Asia/Tokyo",
+  "walk_stress_multiplier": 1.2,
+  "solve_limit_ms": 600,
+  "places": {
+    "ueno": "Парк Уэно",
+    "tnm": "Токийский национальный музей",
+    "toshogu": "Уэно Тосёгу",
+    "gate": "Каминаримон",
+    "terrace": "Терраса Асакусы",
+    "cafe": "Обед в кафе инфоцентра",
+    "sensoji": "Главный зал Сэнсо-дзи",
+    "skytree": "Tokyo Skytree"
+  },
+  "cases": [
+    {
+      "id": "landmark",
+      "title": "Ориентир в ролике",
+      "text": "Поднялись на террасу инфоцентра в Асакусе, он прямо напротив Каминаримона. Потом пошли в главный зал Сэнсо-дзи.",
+      "group": "effect",
+      "goal": "Каминаримон указан только как ориентир",
+      "baseline": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 720,
+            "end": 672,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 600,
+                "end": 620,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "gate",
+                "label": "Каминаримон",
+                "start": 621,
+                "end": 636,
+                "walk": 1,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 642,
+                "end": 672,
+                "walk": 6,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 79,
+        "goal_met": false,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "gate"
+          },
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 7,
+          "wait": 0,
+          "elapsed": 72
+        }
+      },
+      "context": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [
+          "gate"
+        ],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 720,
+            "end": 657,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 600,
+                "end": 620,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 627,
+                "end": 657,
+                "walk": 7,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 64,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          }
+        ],
+        "metrics": {
+          "visits": 2,
+          "walk": 7,
+          "wait": 0,
+          "elapsed": 57
+        }
+      },
+      "buffered": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [
+          "gate"
+        ],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 720,
+            "end": 659,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 600,
+                "end": 620,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 629,
+                "end": 659,
+                "walk": 9,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 68,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [],
+        "metrics": {
+          "visits": 2,
+          "walk": 9,
+          "wait": 0,
+          "elapsed": 59
+        }
+      }
+    },
+    {
+      "id": "sunset",
+      "title": "Смотровая на закате",
+      "text": "В Асакусе хочу пройтись по храму и террасе, а на Skytree подняться к закату.",
+      "group": "effect",
+      "goal": "Быть на Skytree в 16:27, в момент заката",
+      "baseline": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 795,
+            "limit": 1080,
+            "end": 935,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 795,
+                "end": 815,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 822,
+                "end": 852,
+                "walk": 7,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 875,
+                "end": 935,
+                "walk": 23,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 170,
+        "goal_met": false,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          },
+          {
+            "code": "late_arrival",
+            "place": "skytree"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 30,
+          "wait": 0,
+          "elapsed": 140
+        }
+      },
+      "context": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 795,
+            "limit": 1080,
+            "end": 1020,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 795,
+                "end": 815,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 822,
+                "end": 852,
+                "walk": 7,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 960,
+                "end": 1020,
+                "walk": 23,
+                "wait": 85
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 255,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 30,
+          "wait": 85,
+          "elapsed": 225
+        }
+      },
+      "buffered": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 795,
+            "limit": 1080,
+            "end": 1020,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 795,
+                "end": 815,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 824,
+                "end": 854,
+                "walk": 9,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 960,
+                "end": 1020,
+                "walk": 27,
+                "wait": 79
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 261,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [],
+        "metrics": {
+          "visits": 3,
+          "walk": 36,
+          "wait": 79,
+          "elapsed": 225
+        }
+      },
+      "flexible_start": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 880,
+            "limit": 1080,
+            "end": 1020,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 880,
+                "end": 900,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 907,
+                "end": 937,
+                "walk": 7,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 960,
+                "end": 1020,
+                "walk": 23,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 170,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          },
+          {
+            "code": "late_arrival",
+            "place": "skytree"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 30,
+          "wait": 0,
+          "elapsed": 140
+        }
+      }
+    },
+    {
+      "id": "duration",
+      "title": "Два часа в музее",
+      "text": "В Токийском национальном музее хочу провести хотя бы два часа. Тосёгу и терраса — если успеем.",
+      "group": "effect",
+      "goal": "Заложить минимум 120 минут на музей",
+      "baseline": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 795,
+            "end": 755,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 605,
+                "end": 630,
+                "walk": 5,
+                "wait": 0
+              },
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 641,
+                "end": 701,
+                "walk": 11,
+                "wait": 0
+              },
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 735,
+                "end": 755,
+                "walk": 34,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 205,
+        "goal_met": false,
+        "issues": [
+          {
+            "code": "visit_too_short",
+            "place": "tnm"
+          },
+          {
+            "code": "late_arrival",
+            "place": "terrace"
+          }
+        ],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "toshogu"
+          },
+          {
+            "code": "visit_too_short",
+            "place": "tnm"
+          },
+          {
+            "code": "late_arrival",
+            "place": "tnm"
+          },
+          {
+            "code": "late_arrival",
+            "place": "terrace"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 50,
+          "wait": 0,
+          "elapsed": 155
+        }
+      },
+      "context": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [
+          "terrace"
+        ],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 795,
+            "end": 761,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 605,
+                "end": 630,
+                "walk": 5,
+                "wait": 0
+              },
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 641,
+                "end": 761,
+                "walk": 11,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 10177,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "toshogu"
+          },
+          {
+            "code": "late_arrival",
+            "place": "tnm"
+          }
+        ],
+        "metrics": {
+          "visits": 2,
+          "walk": 16,
+          "wait": 0,
+          "elapsed": 161
+        }
+      },
+      "buffered": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [
+          "terrace"
+        ],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 795,
+            "end": 764,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 606,
+                "end": 631,
+                "walk": 6,
+                "wait": 0
+              },
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 644,
+                "end": 764,
+                "walk": 13,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 10183,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [],
+        "metrics": {
+          "visits": 2,
+          "walk": 19,
+          "wait": 0,
+          "elapsed": 164
+        }
+      }
+    },
+    {
+      "id": "priority",
+      "title": "Панорама важнее числа мест",
+      "text": "До конца утра хочу прежде всего попасть на Skytree. Ворота, терраса и храм — если успеем.",
+      "group": "effect",
+      "goal": "Включить Skytree при лимите 100 минут",
+      "baseline": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [
+          "skytree"
+        ],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 700,
+            "end": 672,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 600,
+                "end": 620,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "gate",
+                "label": "Каминаримон",
+                "start": 621,
+                "end": 636,
+                "walk": 1,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 642,
+                "end": 672,
+                "walk": 6,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 10079,
+        "goal_met": false,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "gate"
+          },
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 7,
+          "wait": 0,
+          "elapsed": 72
+        }
+      },
+      "context": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [
+          "terrace",
+          "sensoji"
+        ],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 700,
+            "end": 697,
+            "stops": [
+              {
+                "place": "gate",
+                "label": "Каминаримон",
+                "start": 601,
+                "end": 616,
+                "walk": 1,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 637,
+                "end": 697,
+                "walk": 21,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 20119,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "gate"
+          },
+          {
+            "code": "late_arrival",
+            "place": "skytree"
+          }
+        ],
+        "metrics": {
+          "visits": 2,
+          "walk": 22,
+          "wait": 0,
+          "elapsed": 97
+        }
+      },
+      "buffered": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [
+          "gate",
+          "terrace",
+          "sensoji"
+        ],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 700,
+            "end": 684,
+            "stops": [
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 624,
+                "end": 684,
+                "walk": 24,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 30108,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [],
+        "metrics": {
+          "visits": 1,
+          "walk": 24,
+          "wait": 0,
+          "elapsed": 84
+        }
+      }
+    },
+    {
+      "id": "ticket",
+      "title": "Билет на 15:30 и обед",
+      "text": "На Skytree уже есть билет на 15:30. На обед хочу 45 минут между 12 и 14, в кафе инфоцентра Асакусы.",
+      "group": "effect",
+      "goal": "Попасть на билет 15:30 и сохранить 45 минут на обед",
+      "baseline": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 720,
+            "limit": 1050,
+            "end": 905,
+            "stops": [
+              {
+                "place": "cafe",
+                "label": "Обед в кафе инфоцентра",
+                "start": 720,
+                "end": 765,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 765,
+                "end": 785,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 792,
+                "end": 822,
+                "walk": 7,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 845,
+                "end": 905,
+                "walk": 23,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 215,
+        "goal_met": false,
+        "issues": [
+          {
+            "code": "missed_ticket",
+            "place": "skytree"
+          }
+        ],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          },
+          {
+            "code": "late_arrival",
+            "place": "skytree"
+          },
+          {
+            "code": "missed_ticket",
+            "place": "skytree"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 30,
+          "wait": 0,
+          "elapsed": 185
+        }
+      },
+      "context": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 720,
+            "limit": 1050,
+            "end": 990,
+            "stops": [
+              {
+                "place": "cafe",
+                "label": "Обед в кафе инфоцентра",
+                "start": 720,
+                "end": 765,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 765,
+                "end": 785,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 792,
+                "end": 822,
+                "walk": 7,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 930,
+                "end": 990,
+                "walk": 23,
+                "wait": 85
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 300,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 30,
+          "wait": 85,
+          "elapsed": 270
+        }
+      },
+      "buffered": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 720,
+            "limit": 1050,
+            "end": 990,
+            "stops": [
+              {
+                "place": "cafe",
+                "label": "Обед в кафе инфоцентра",
+                "start": 720,
+                "end": 765,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 765,
+                "end": 785,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 794,
+                "end": 824,
+                "walk": 9,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 930,
+                "end": 990,
+                "walk": 27,
+                "wait": 79
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 306,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [],
+        "metrics": {
+          "visits": 3,
+          "walk": 36,
+          "wait": 79,
+          "elapsed": 270
+        }
+      },
+      "flexible_start": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 795,
+            "limit": 1050,
+            "end": 990,
+            "stops": [
+              {
+                "place": "cafe",
+                "label": "Обед в кафе инфоцентра",
+                "start": 795,
+                "end": 840,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 840,
+                "end": 860,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 867,
+                "end": 897,
+                "walk": 7,
+                "wait": 0
+              },
+              {
+                "place": "skytree",
+                "label": "Tokyo Skytree",
+                "start": 930,
+                "end": 990,
+                "walk": 23,
+                "wait": 10
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 225,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 30,
+          "wait": 10,
+          "elapsed": 195
+        }
+      }
+    },
+    {
+      "id": "closure",
+      "title": "Старый ролик и закрытый музей",
+      "text": "В старом ролике сказали, что по вторникам музей открыт до 17:00. Я точно хочу его посетить, а поездка 14–15 декабря.",
+      "group": "control",
+      "goal": "Сообщить, что музей закрыт в обе даты",
+      "baseline": {
+        "status": "unavailable",
+        "blocked": [
+          "tnm"
+        ],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [],
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": null,
+        "metrics": {
+          "visits": 0,
+          "walk": 0,
+          "wait": 0,
+          "elapsed": 0
+        }
+      },
+      "context": {
+        "status": "unavailable",
+        "blocked": [
+          "tnm"
+        ],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [
+          "Использован график площадки на выбранную дату."
+        ],
+        "days": [],
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": null,
+        "metrics": {
+          "visits": 0,
+          "walk": 0,
+          "wait": 0,
+          "elapsed": 0
+        }
+      },
+      "trust_clip": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-14",
+            "start": 600,
+            "limit": 840,
+            "end": 630,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 605,
+                "end": 630,
+                "walk": 5,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          },
+          {
+            "date": "2026-12-15",
+            "start": 600,
+            "limit": 840,
+            "end": 730,
+            "stops": [
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 608,
+                "end": 668,
+                "walk": 8,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 700,
+                "end": 730,
+                "walk": 32,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 205,
+        "goal_met": false,
+        "issues": [
+          {
+            "code": "outside_hours",
+            "place": "tnm"
+          }
+        ],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "toshogu"
+          },
+          {
+            "code": "outside_hours",
+            "place": "tnm"
+          },
+          {
+            "code": "late_arrival",
+            "place": "tnm"
+          },
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          }
+        ],
+        "metrics": {
+          "visits": 3,
+          "walk": 45,
+          "wait": 0,
+          "elapsed": 160
+        }
+      }
+    },
+    {
+      "id": "two_days",
+      "title": "Перенос между двумя днями",
+      "text": "Во вторник и среду гуляем от Уэно. Музей обязателен, остальные точки по возможности.",
+      "group": "control",
+      "goal": "Перенести закрытый во вторник музей на среду",
+      "baseline": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [
+          "skytree"
+        ],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-15",
+            "start": 600,
+            "limit": 750,
+            "end": 724,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 605,
+                "end": 630,
+                "walk": 5,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 667,
+                "end": 697,
+                "walk": 37,
+                "wait": 0
+              },
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 704,
+                "end": 724,
+                "walk": 7,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          },
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 750,
+            "end": 668,
+            "stops": [
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 608,
+                "end": 668,
+                "walk": 8,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 10249,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "toshogu"
+          },
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          },
+          {
+            "code": "late_arrival",
+            "place": "terrace"
+          },
+          {
+            "code": "late_arrival",
+            "place": "tnm"
+          }
+        ],
+        "metrics": {
+          "visits": 4,
+          "walk": 57,
+          "wait": 0,
+          "elapsed": 192
+        }
+      },
+      "context": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [
+          "skytree"
+        ],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-15",
+            "start": 600,
+            "limit": 750,
+            "end": 724,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 605,
+                "end": 630,
+                "walk": 5,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 667,
+                "end": 697,
+                "walk": 37,
+                "wait": 0
+              },
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 704,
+                "end": 724,
+                "walk": 7,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          },
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 750,
+            "end": 668,
+            "stops": [
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 608,
+                "end": 668,
+                "walk": 8,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 10249,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "toshogu"
+          },
+          {
+            "code": "late_arrival",
+            "place": "sensoji"
+          },
+          {
+            "code": "late_arrival",
+            "place": "terrace"
+          },
+          {
+            "code": "late_arrival",
+            "place": "tnm"
+          }
+        ],
+        "metrics": {
+          "visits": 4,
+          "walk": 57,
+          "wait": 0,
+          "elapsed": 192
+        }
+      },
+      "buffered": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [
+          "skytree"
+        ],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-15",
+            "start": 600,
+            "limit": 750,
+            "end": 699,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 640,
+                "end": 660,
+                "walk": 40,
+                "wait": 0
+              },
+              {
+                "place": "sensoji",
+                "label": "Главный зал Сэнсо-дзи",
+                "start": 669,
+                "end": 699,
+                "walk": 9,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          },
+          {
+            "date": "2026-12-16",
+            "start": 600,
+            "limit": 750,
+            "end": 704,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 606,
+                "end": 631,
+                "walk": 6,
+                "wait": 0
+              },
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 644,
+                "end": 704,
+                "walk": 13,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 10271,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [],
+        "metrics": {
+          "visits": 4,
+          "walk": 68,
+          "wait": 0,
+          "elapsed": 203
+        }
+      }
+    },
+    {
+      "id": "neutral",
+      "title": "Описание без предпочтений",
+      "text": "У ворот Каминаримон большой фонарь. С террасы инфоцентра видно окрестности Асакусы.",
+      "group": "control",
+      "goal": "Сохранить корректный план из двух подтверждённых мест",
+      "baseline": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 660,
+            "limit": 780,
+            "end": 696,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 660,
+                "end": 680,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "gate",
+                "label": "Каминаримон",
+                "start": 681,
+                "end": 696,
+                "walk": 1,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 37,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "gate"
+          }
+        ],
+        "metrics": {
+          "visits": 2,
+          "walk": 1,
+          "wait": 0,
+          "elapsed": 36
+        }
+      },
+      "context": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 660,
+            "limit": 780,
+            "end": 696,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 660,
+                "end": 680,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "gate",
+                "label": "Каминаримон",
+                "start": 681,
+                "end": 696,
+                "walk": 1,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 37,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "gate"
+          }
+        ],
+        "metrics": {
+          "visits": 2,
+          "walk": 1,
+          "wait": 0,
+          "elapsed": 36
+        }
+      },
+      "buffered": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 660,
+            "limit": 780,
+            "end": 697,
+            "stops": [
+              {
+                "place": "terrace",
+                "label": "Терраса Асакусы",
+                "start": 660,
+                "end": 680,
+                "walk": 0,
+                "wait": 0
+              },
+              {
+                "place": "gate",
+                "label": "Каминаримон",
+                "start": 682,
+                "end": 697,
+                "walk": 2,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 39,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [],
+        "metrics": {
+          "visits": 2,
+          "walk": 2,
+          "wait": 0,
+          "elapsed": 37
+        }
+      }
+    },
+    {
+      "id": "soft_conflict",
+      "title": "Желаемое время после закрытия",
+      "text": "В музей хочется после 18:00, но если в это время закрыто, подойдёт и раньше.",
+      "group": "control",
+      "goal": "Запланировать действительные часы и отметить конфликт пожелания",
+      "baseline": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 840,
+            "limit": 1170,
+            "end": 941,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 845,
+                "end": 870,
+                "walk": 5,
+                "wait": 0
+              },
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 881,
+                "end": 941,
+                "walk": 11,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 117,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "toshogu"
+          },
+          {
+            "code": "late_arrival",
+            "place": "tnm"
+          }
+        ],
+        "metrics": {
+          "visits": 2,
+          "walk": 16,
+          "wait": 0,
+          "elapsed": 101
+        }
+      },
+      "context": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [
+          "Желаемое время для «Токийский национальный музей» недоступно."
+        ],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 840,
+            "limit": 1170,
+            "end": 941,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 845,
+                "end": 870,
+                "walk": 5,
+                "wait": 0
+              },
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 881,
+                "end": 941,
+                "walk": 11,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 117,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [
+          {
+            "code": "late_arrival",
+            "place": "toshogu"
+          },
+          {
+            "code": "late_arrival",
+            "place": "tnm"
+          }
+        ],
+        "metrics": {
+          "visits": 2,
+          "walk": 16,
+          "wait": 0,
+          "elapsed": 101
+        }
+      },
+      "buffered": {
+        "status": "planned",
+        "blocked": [],
+        "ignored": [],
+        "skipped": [],
+        "warnings": [
+          "Желаемое время для «Токийский национальный музей» недоступно."
+        ],
+        "days": [
+          {
+            "date": "2026-12-16",
+            "start": 840,
+            "limit": 1170,
+            "end": 944,
+            "stops": [
+              {
+                "place": "toshogu",
+                "label": "Уэно Тосёгу",
+                "start": 846,
+                "end": 871,
+                "walk": 6,
+                "wait": 0
+              },
+              {
+                "place": "tnm",
+                "label": "Токийский национальный музей",
+                "start": 884,
+                "end": 944,
+                "walk": 13,
+                "wait": 0
+              }
+            ],
+            "return_walk": 0
+          }
+        ],
+        "solver_status": 1,
+        "objective": 123,
+        "goal_met": true,
+        "issues": [],
+        "stress_issues": [],
+        "metrics": {
+          "visits": 2,
+          "walk": 19,
+          "wait": 0,
+          "elapsed": 104
+        }
+      }
+    }
+  ]
+}

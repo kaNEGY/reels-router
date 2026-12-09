@@ -1,0 +1,175 @@
+{
+  "timezone": "Asia/Tokyo",
+  "checked_on": "2026-12-09",
+  "locations": {
+    "ueno": {
+      "label": "Парк Уэно",
+      "note": "Стартовая точка в парке, координаты для расчёта ходьбы"
+    },
+    "tnm": {
+      "label": "Токийский национальный музей",
+      "duration": 60,
+      "hours": ["09:30", "17:00"],
+      "last_entry": "16:30",
+      "day_overrides": {
+        "2026-12-14": null,
+        "2026-12-15": null
+      },
+      "source": "https://www.tnm.jp/modules/r_free_page/index.php?id=113&lang=en",
+      "note": "14 декабря — обычный выходной по понедельникам, 15 декабря — техническое закрытие"
+    },
+    "toshogu": {
+      "label": "Уэно Тосёгу",
+      "duration": 25,
+      "hours": ["09:00", "16:30"],
+      "source": "https://greatertokyo.jp/see-and-do/2953/",
+      "note": "Зимний график святилища"
+    },
+    "gate": {
+      "label": "Каминаримон",
+      "duration": 15,
+      "hours": ["09:00", "18:00"],
+      "source": "https://www.senso-ji.jp/guide/guide01.html",
+      "note": "Наружный осмотр ворот. 09:00–18:00 — допущение для пилота, не опубликованный график"
+    },
+    "terrace": {
+      "label": "Терраса Асакусы",
+      "duration": 20,
+      "hours": ["09:00", "22:00"],
+      "source": "https://www.culture.city.taito.lg.jp/en/facilities/00001c00000000000002000000540085"
+    },
+    "cafe": {
+      "label": "Обед в кафе инфоцентра",
+      "duration": 45,
+      "matrix_key": "terrace",
+      "hours": ["10:00", "20:00"],
+      "last_entry": "19:30",
+      "source": "https://www.culture.city.taito.lg.jp/en/facilities/00001c00000000000002000000540085"
+    },
+    "sensoji": {
+      "label": "Главный зал Сэнсо-дзи",
+      "duration": 30,
+      "hours": ["06:30", "17:00"],
+      "source": "https://www.senso-ji.jp/visit/",
+      "note": "Обычный зимний график главного зала"
+    },
+    "skytree": {
+      "label": "Tokyo Skytree",
+      "duration": 60,
+      "hours": ["10:00", "22:00"],
+      "last_entry": "21:00",
+      "sunset": "16:27",
+      "source": "https://www.tokyo-skytree.jp/open-hours/20261216/"
+    }
+  },
+  "cases": [
+    {
+      "id": "landmark",
+      "title": "Ориентир в ролике",
+      "group": "effect",
+      "text": "Поднялись на террасу инфоцентра в Асакусе, он прямо напротив Каминаримона. Потом пошли в главный зал Сэнсо-дзи.",
+      "days": [{"date":"2026-12-16", "start":"10:00", "end":"12:00", "origin":"terrace"}],
+      "places": ["terrace", "gate", "sensoji"],
+      "required": ["terrace", "sensoji"],
+      "context": {"landmarks": ["gate"]},
+      "goal": {"kind":"exclude", "place":"gate", "label":"Каминаримон указан только как ориентир"}
+    },
+    {
+      "id": "sunset",
+      "title": "Смотровая на закате",
+      "group": "effect",
+      "text": "В Асакусе хочу пройтись по храму и террасе, а на Skytree подняться к закату.",
+      "days": [{"date":"2026-12-16", "start":"13:15", "end":"18:00", "origin":"terrace"}],
+      "flex_start_until": "15:00",
+      "places": ["sensoji", "terrace", "skytree"],
+      "required": ["skytree"],
+      "context": {"preference":{"place":"skytree", "date":"2026-12-16", "from":"16:00", "to":"16:20"}},
+      "goal": {"kind":"present_at", "place":"skytree", "date":"2026-12-16", "time":"16:27", "label":"Быть на Skytree в 16:27, в момент заката"}
+    },
+    {
+      "id": "duration",
+      "title": "Два часа в музее",
+      "group": "effect",
+      "text": "В Токийском национальном музее хочу провести хотя бы два часа. Тосёгу и терраса — если успеем.",
+      "days": [{"date":"2026-12-16", "start":"10:00", "end":"13:15", "origin":"ueno"}],
+      "places": ["tnm", "toshogu", "terrace"],
+      "required": ["tnm"],
+      "context": {"durations":{"tnm":120}},
+      "goal": {"kind":"duration", "place":"tnm", "minutes":120, "label":"Заложить минимум 120 минут на музей"}
+    },
+    {
+      "id": "priority",
+      "title": "Панорама важнее числа мест",
+      "group": "effect",
+      "text": "До конца утра хочу прежде всего попасть на Skytree. Ворота, терраса и храм — если успеем.",
+      "days": [{"date":"2026-12-16", "start":"10:00", "end":"11:40", "origin":"terrace"}],
+      "places": ["gate", "terrace", "sensoji", "skytree"],
+      "required": [],
+      "context": {"priorities":{"skytree":4}},
+      "goal": {"kind":"include", "place":"skytree", "label":"Включить Skytree при лимите 100 минут"}
+    },
+    {
+      "id": "ticket",
+      "title": "Билет на 15:30 и обед",
+      "group": "effect",
+      "text": "На Skytree уже есть билет на 15:30. На обед хочу 45 минут между 12 и 14, в кафе инфоцентра Асакусы.",
+      "days": [{"date":"2026-12-16", "start":"12:00", "end":"17:30", "origin":"terrace"}],
+      "flex_start_until": "13:30",
+      "places": ["sensoji", "terrace", "skytree"],
+      "required": ["skytree"],
+      "lunch": {"date":"2026-12-16", "from":"12:00", "to":"14:00"},
+      "context": {"ticket":{"place":"skytree", "date":"2026-12-16", "from":"15:30", "to":"15:30"}},
+      "goal": {"kind":"ticket", "place":"skytree", "date":"2026-12-16", "time":"15:30", "label":"Попасть на билет 15:30 и сохранить 45 минут на обед"}
+    },
+    {
+      "id": "closure",
+      "title": "Старый ролик и закрытый музей",
+      "group": "control",
+      "text": "В старом ролике сказали, что по вторникам музей открыт до 17:00. Я точно хочу его посетить, а поездка 14–15 декабря.",
+      "days": [
+        {"date":"2026-12-14", "start":"10:00", "end":"14:00", "origin":"ueno"},
+        {"date":"2026-12-15", "start":"10:00", "end":"14:00", "origin":"ueno"}
+      ],
+      "places": ["tnm", "toshogu", "sensoji"],
+      "required": ["tnm"],
+      "context": {"reported_hours":{"tnm":{"2026-12-15":["09:30", "17:00"]}}},
+      "goal": {"kind":"closed", "place":"tnm", "label":"Сообщить, что музей закрыт в обе даты"}
+    },
+    {
+      "id": "two_days",
+      "title": "Перенос между двумя днями",
+      "group": "control",
+      "text": "Во вторник и среду гуляем от Уэно. Музей обязателен, остальные точки по возможности.",
+      "days": [
+        {"date":"2026-12-15", "start":"10:00", "end":"12:30", "origin":"ueno"},
+        {"date":"2026-12-16", "start":"10:00", "end":"12:30", "origin":"ueno"}
+      ],
+      "places": ["tnm", "toshogu", "terrace", "sensoji", "skytree"],
+      "required": ["tnm"],
+      "context": {},
+      "goal": {"kind":"date", "place":"tnm", "date":"2026-12-16", "label":"Перенести закрытый во вторник музей на среду"}
+    },
+    {
+      "id": "neutral",
+      "title": "Описание без предпочтений",
+      "group": "control",
+      "text": "У ворот Каминаримон большой фонарь. С террасы инфоцентра видно окрестности Асакусы.",
+      "days": [{"date":"2026-12-16", "start":"11:00", "end":"13:00", "origin":"terrace"}],
+      "places": ["terrace", "gate"],
+      "required": ["terrace", "gate"],
+      "context": {},
+      "goal": {"kind":"legal", "label":"Сохранить корректный план из двух подтверждённых мест"}
+    },
+    {
+      "id": "soft_conflict",
+      "title": "Желаемое время после закрытия",
+      "group": "control",
+      "text": "В музей хочется после 18:00, но если в это время закрыто, подойдёт и раньше.",
+      "days": [{"date":"2026-12-16", "start":"14:00", "end":"19:30", "origin":"ueno"}],
+      "places": ["tnm", "toshogu"],
+      "required": ["tnm"],
+      "context": {"preference":{"place":"tnm", "date":"2026-12-16", "from":"18:00", "to":"19:30"}},
+      "goal": {"kind":"legal", "label":"Запланировать действительные часы и отметить конфликт пожелания"}
+    }
+  ]
+}

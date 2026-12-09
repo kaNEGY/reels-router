@@ -11,6 +11,8 @@
 | Название → кандидаты с координатами | Geoapify REST и MCP, русский/английский/японский ввод, неоднозначные филиалы, JSON/GeoJSON, поиск кафе рядом | [Ноутбук](../research/notebooks/geoapify_places.ipynb), [модуль](../src/geoapify_places.py), [гайд](../research/notebooks/geoapify_places.md) |
 | Данные и устойчивость входа | EDA доступных выборок и эксперименты с преобразованиями видео/аудио | [Итоговый EDA](../EDA.ipynb), [VIR-Bench](../research/notebooks/virbench_eda.ipynb), [Google Landmarks/Places](../research/notebooks/google_landmarks_places_eda.ipynb), [TripWorld](../research/notebooks/tripworld/README.md), [аугментации](../research/notebooks/reels_augmentations.ipynb) |
 
+Для маршрутизации проведено парное сравнение OR-Tools с контекстом и без него. В эксперименте использованы реальные пешие переходы по Токио, проверенные графики и вручную размеченные пожелания. [Аналитика, код и результаты пилота](../research/route_planning/README.md)
+
 ## Следующие соединения
 
 Из транскрипта, подписи и отобранных кадров нужно получать упоминания с таймкодами и контекстом сцены. Затем искать кандидатов в геобазе и выбирать объект по свидетельствам, сохраняя ID, координаты и источник. Неоднозначные филиалы требуют уточнения у пользователя. Confidence геокодера ещё нужно сопоставить с ошибками на размеченных примерах.
