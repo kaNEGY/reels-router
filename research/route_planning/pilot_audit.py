@@ -1,4 +1,4 @@
-"""Independent schedule checks and measurements for the Tokyo pilot."""
+"""Проверка расписания и подсчёт результатов пилота."""
 
 from pilot_model import day_windows, hours_on, minute
 

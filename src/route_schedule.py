@@ -1,4 +1,4 @@
-"""Подготовка временных окон и независимая проверка расписания."""
+"""Часы посещения и проверка готового плана."""
 
 from dataclasses import dataclass
 
@@ -7,7 +7,14 @@ from .route_context import PERIODS
 
 
 DAY_MINUTES = 24 * 60
-DEFAULT_DURATION = {"museum": 60, "shopping": 30, "viewpoint": 45, "temple": 25, "park": 30, "cafe": 30}
+DEFAULT_DURATION = {
+    "museum": 60,
+    "shopping": 30,
+    "viewpoint": 45,
+    "temple": 25,
+    "park": 30,
+    "cafe": 30,
+}
 Window = tuple[int, int]
 
 
@@ -74,22 +81,25 @@ def build_days(request):
 
 
 def build_visits(request, days, signals):
-    # При совпадении предложений сначала используется прямой запрос пользователя.
+    # При конфликте пожеланий берём то, что сказал пользователь.
     by_kind = {}
     for signal in sorted(signals, key=lambda entry: entry.source_id != "user"):
         by_kind.setdefault((signal.place_id, signal.kind), signal.value)
-    explicit = {place.id for place in request.places if place.required or place.booking}
+    keep_visits = {place.id for place in request.places if place.required or place.booking}
     for rule in request.confirmed_rules:
-        explicit.update((rule.first, rule.second))
-    endorsed = {signal.place_id for signal in signals if signal.kind == "role" and signal.value == "visit"}
+        keep_visits.update((rule.first, rule.second))
+    keep_visits.update(
+        signal.place_id for signal in signals if signal.kind == "role" and signal.value == "visit"
+    )
     visits, landmarks = [], []
     for place in request.places:
         if not place.visit:
             continue
-        if by_kind.get((place.id, "role")) == "landmark" and place.id not in explicit | endorsed:
+        if by_kind.get((place.id, "role")) == "landmark" and place.id not in keep_visits:
             landmarks.append(place.id)
             continue
-        duration = place.duration_min or by_kind.get((place.id, "duration")) or DEFAULT_DURATION.get(place.category, 30)
+        default_duration = DEFAULT_DURATION.get(place.category, 30)
+        duration = place.duration_min or by_kind.get((place.id, "duration")) or default_duration
         priority = place.priority or by_kind.get((place.id, "priority")) or 1
         visits.append(Visit(place.id, place, duration, priority, place.required or bool(place.booking)))
     places = {place.id: place for place in request.places}
@@ -191,7 +201,7 @@ def stop_index(schedules):
 
 
 def audit(schedules, visits, walk, confirmed_rules):
-    """Проверяет выданное расписание по исходным часам и направленным переходам."""
+    """Сверяет готовый план с часами работы, билетами и временем ходьбы."""
     seen = set()
     for route in schedules:
         day = route.day
@@ -210,23 +220,23 @@ def audit(schedules, visits, walk, confirmed_rules):
                 raise RuntimeError(f"Решатель повторно запланировал визит {visit.id}")
             seen.add(visit.id)
 
-            arrival = stop.start - day.offset
-            departure = stop.end - day.offset
+            visit_start = stop.start - day.offset
+            visit_end = stop.end - day.offset
             opening = visit.place.opening.get(day.config.date)
             if opening is not None and not any(
-                minutes(interval.opens) <= arrival and departure <= minutes(interval.closes)
-                and (interval.last_entry is None or arrival <= minutes(interval.last_entry))
+                minutes(interval.opens) <= visit_start and visit_end <= minutes(interval.closes)
+                and (interval.last_entry is None or visit_start <= minutes(interval.last_entry))
                 for interval in opening
             ):
                 raise RuntimeError(f"Визит {visit.id} вне часов работы")
             booking = visit.booking
-            if booking and (booking.date != day.config.date or arrival != minutes(booking.start)):
+            if booking and (booking.date != day.config.date or visit_start != minutes(booking.start)):
                 raise RuntimeError(f"Визит {visit.id} не совпадает с билетом")
             if visit.lunch_on:
                 lunch = visit.lunch_on.config.lunch
-                if visit.lunch_on != day or arrival < minutes(lunch.earliest):
+                if visit.lunch_on != day or visit_start < minutes(lunch.earliest):
                     raise RuntimeError("Обед запланирован не в выбранный день или раньше его окна")
-                if departure > minutes(lunch.latest_end):
+                if visit_end > minutes(lunch.latest_end):
                     raise RuntimeError("Обед заканчивается позже своего окна")
             previous_place, previous_end = visit.place.id, stop.end
         back = walk[previous_place, day.config.end_id] if day.config.end_id else 0

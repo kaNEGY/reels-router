@@ -1,4 +1,4 @@
-"""Локальный планировщик поездки с OR-Tools RoutingModel."""
+"""Планирует порядок и время визитов через OR-Tools."""
 
 from dataclasses import dataclass
 
@@ -45,8 +45,8 @@ def _solve(days, visits, walk, windows, relations):
     def travel(origin_idx, destination_idx):
         origin = nodes[manager.IndexToNode(origin_idx)]
         destination = nodes[manager.IndexToNode(destination_idx)]
-        # A dummy destination represents an open-ended day. Callbacks may probe
-        # that node in either position when the solver checks a local move.
+        # У свободного финиша время перехода нулевое.
+        # OR-Tools может проверить такую точку с любой стороны.
         if origin is None or destination is None:
             return 0
         value = walk[origin, destination]
@@ -70,7 +70,7 @@ def _solve(days, visits, walk, windows, relations):
         end.SetRange(day.earliest, day.finish)
         routing.AddVariableMinimizedByFinalizer(end)
 
-    # One point of priority outweighs the entire secondary travel/time cost.
+    # Приоритет визита важнее экономии времени на всех маршрутах.
     skip_penalty = 2 * sum(day.finish - day.earliest for day in days) + 1
     indices = {}
     durations = {visit.id: visit.duration for visit in visits}
@@ -110,23 +110,23 @@ def _solve(days, visits, walk, windows, relations):
 
     schedules = []
     for vehicle, day in enumerate(days):
-        index = routing.Start(vehicle)
-        start = solution.Value(times.CumulVar(index))
+        start_index = routing.Start(vehicle)
+        start = solution.Value(times.CumulVar(start_index))
         previous_end = start
         previous_place = day.config.start_id
         stops = []
+        index = solution.Value(routing.NextVar(start_index))
         while not routing.IsEnd(index):
-            index = solution.Value(routing.NextVar(index))
-            if routing.IsEnd(index):
-                break
             visit = visits[manager.IndexToNode(index)]
-            arrival = solution.Value(times.CumulVar(index))
+            visit_start = solution.Value(times.CumulVar(index))
             transfer = walk[previous_place, visit.place.id]
             if transfer is None:
                 raise RuntimeError(f"Решатель использовал недоступный переход к {visit.id}")
-            stop = Stop(visit, arrival, transfer, arrival - (previous_end + transfer))
+            wait = visit_start - previous_end - transfer
+            stop = Stop(visit, visit_start, transfer, wait)
             stops.append(stop)
             previous_place, previous_end = visit.place.id, stop.end
+            index = solution.Value(routing.NextVar(index))
         return_walk = walk[previous_place, day.config.end_id] if day.config.end_id else 0
         if return_walk is None:
             raise RuntimeError("Решатель использовал недоступный финиш")
@@ -165,8 +165,8 @@ def _preference_misses(schedules, slots, relations):
 def _score(result, slots, relations):
     schedules = result.schedules
     priority = sum(stop.visit.priority for schedule in schedules for stop in schedule.stops)
-    unmet = len(_preference_misses(schedules, slots, relations))
-    return priority, -unmet, -result.objective
+    missed_preferences = len(_preference_misses(schedules, slots, relations))
+    return priority, -missed_preferences, -result.objective
 
 
 def _unplanned(visits, selected, windows):
@@ -185,14 +185,14 @@ def plan_itinerary(request, matrix, signals=()):
     days = build_days(request)
     visits, landmarks = build_visits(request, days, signals)
     windows = {visit.id: start_windows(visit, days) for visit in visits}
-    competitive = [visit for visit in visits if windows[visit.id]]
+    available_visits = [visit for visit in visits if windows[visit.id]]
     result = {
         "status": "blocked",
         "timezone": request.timezone,
         "mode": request.mode,
         "matrix": {"source": matrix.source, "walk_buffer": request.walk_buffer},
         "days": [],
-        "unplanned": _unplanned(visits, {}, windows),
+        "unplanned": _unplanned(visits, set(), windows),
         "landmarks": landmarks,
         "warnings": [],
     }
@@ -201,20 +201,20 @@ def plan_itinerary(request, matrix, signals=()):
 
     slots, contextual_relations = context_preferences(request, days, visits, signals)
     confirmed = request.confirmed_rules
-    baseline = _solve(days, competitive, walk, windows, confirmed)
+    baseline = _solve(days, available_visits, walk, windows, confirmed)
     if baseline.schedules is None:
         timed_out = baseline.status == routing_enums_pb2.RoutingSearchStatus.ROUTING_FAIL_TIMEOUT
         result.update(status="search_limit" if timed_out else "no_plan", solver_status=baseline.status)
         return result
 
     chosen = baseline
-    preferred = _preferred_windows(windows, slots)
-    if preferred != windows or contextual_relations:
-        candidate = _solve(days, competitive, walk, preferred, [*confirmed, *contextual_relations])
-        if candidate.schedules is not None and _score(candidate, slots, contextual_relations) > _score(
-            baseline, slots, contextual_relations
-        ):
-            chosen = candidate
+    preferred_windows = _preferred_windows(windows, slots)
+    if preferred_windows != windows or contextual_relations:
+        candidate = _solve(days, available_visits, walk, preferred_windows, [*confirmed, *contextual_relations])
+        if candidate.schedules is not None:
+            baseline_score = _score(baseline, slots, contextual_relations)
+            if _score(candidate, slots, contextual_relations) > baseline_score:
+                chosen = candidate
 
     schedules = chosen.schedules
     audit(schedules, visits, walk, confirmed)

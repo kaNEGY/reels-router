@@ -1,4 +1,4 @@
-"""Пайплайн маршрутизации и запуск через python -m src.itinerary."""
+"""Построение маршрута из найденных мест."""
 
 import argparse
 import json
@@ -21,14 +21,13 @@ class ItineraryRun:
 
 
 def run_pipeline(request, *, matrix=None, context=None, geoapify=None, groq=None):
-    """Принимает проверенные точки. Клиенты нужны для свежих матрицы и контекста."""
+    """Считает маршрут по сохранённым данным или через Groq и Geoapify."""
     warnings = []
     context_source = "provided"
     if context is None:
-        if not request.text_sources() or not request.visit_catalog():
-            context_source = "empty"
-            context = RouteContext(signals=[])
-        else:
+        context_source = "empty"
+        context = RouteContext(signals=[])
+        if request.text_sources() and request.visit_catalog():
             if groq is None:
                 raise ValueError("Для текста Reels нужен клиент Groq или сохранённый контекст")
             try:
@@ -36,7 +35,6 @@ def run_pipeline(request, *, matrix=None, context=None, geoapify=None, groq=None
                 context_source = GROQ_MODEL
             except RuntimeError as error:
                 context_source = "unavailable"
-                context = RouteContext(signals=[])
                 warnings.append({"code": "context_unavailable", "message": str(error)})
     checked, rejected = check_context(request, context)
     if matrix is None:
@@ -65,12 +63,12 @@ def main(argv=None):
     parser.add_argument("request", type=Path, help="Даты, подтверждённые места и тексты Reels в JSON")
     parser.add_argument("--matrix", type=Path, help="Сохранённая матрица вместо запроса к Geoapify")
     context = parser.add_mutually_exclusive_group()
-    context.add_argument("--context", type=Path, help="Сохранённый ответ извлечения вместо запроса к Groq")
+    context.add_argument("--context", type=Path, help="Сохранённый ответ Qwen")
     context.add_argument("--skip-context", action="store_true", help="Расчёт по подтверждённым полям")
     parser.add_argument("--env-file", type=Path, default=Path(".env"), help="Локальный файл API-ключей")
     parser.add_argument("--save-matrix", type=Path, help="Сохранить использованную матрицу")
-    parser.add_argument("--save-context", type=Path, help="Сохранить ответ извлечения для повторных прогонов")
-    parser.add_argument("--output", type=Path, help="Путь для результата. По умолчанию печать в stdout")
+    parser.add_argument("--save-context", type=Path, help="Сохранить ответ Qwen для следующих расчётов")
+    parser.add_argument("--output", type=Path, help="Файл с маршрутом. По умолчанию вывод в терминал")
     args = parser.parse_args(argv)
     try:
         request = _read_model(args.request, ItineraryRequest)

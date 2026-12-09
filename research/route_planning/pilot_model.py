@@ -1,4 +1,4 @@
-"""Routing model used by the frozen Tokyo pilot."""
+"""Расчёт маршрутов для пилота по Токио."""
 
 import math
 from dataclasses import dataclass

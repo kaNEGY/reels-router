@@ -1,4 +1,4 @@
-"""Replay the Tokyo scenarios without external API calls."""
+"""Повторяет пилот по Токио на сохранённой матрице."""
 
 import json
 from pathlib import Path
@@ -53,22 +53,27 @@ def main():
             assert contextual["warnings"] and baseline["days"] == contextual["days"]
         results.append(row)
 
-    localized_places = {place: loc["label"] for place, loc in locations.items()}
+    place_names = {place: loc["label"] for place, loc in locations.items()}
     (ROOT / "pilot_results.json").write_text(json.dumps({
         "ortools": ortools.__version__,
         "minutes_rounded_up": True,
         "timezone": dataset["timezone"],
         "walk_stress_multiplier": LATE_WALK_MULTIPLIER,
         "solve_limit_ms": SOLVE_LIMIT_MS,
-        "places": localized_places,
+        "places": place_names,
         "cases": results,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for result in results:
-        left, right = result["baseline"], result["context"]
-        print(f"{result['id']:16} goal={int(left['goal_met'])} → {int(right['goal_met'])} "
-              f"visits={left['metrics']['visits']} → {right['metrics']['visits']} "
-              f"walk={left['metrics']['walk']} → {right['metrics']['walk']} "
-              f"wait={left['metrics']['wait']} → {right['metrics']['wait']}")
+        baseline = result["baseline"]
+        contextual = result["context"]
+        base_metrics = baseline["metrics"]
+        context_metrics = contextual["metrics"]
+        print(
+            f"{result['title']} | цель {int(baseline['goal_met'])} -> {int(contextual['goal_met'])} "
+            f"| визиты {base_metrics['visits']} -> {context_metrics['visits']} "
+            f"| пешком {base_metrics['walk']} -> {context_metrics['walk']} мин "
+            f"| ожидание {base_metrics['wait']} -> {context_metrics['wait']} мин"
+        )
 
 
 if __name__ == "__main__":
