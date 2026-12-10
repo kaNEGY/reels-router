@@ -13,6 +13,7 @@ from aiokafka import AIOKafkaConsumer
 from fastapi import FastAPI, HTTPException, Request
 
 from .media import prepare
+from .providers import ProviderDailyQuota
 from .repository import Repository
 from .settings import Settings
 from .storage import Storage
@@ -57,6 +58,9 @@ async def consume(consumer, repository, storage, settings, handler=handle):
                 await consumer.commit()
                 break
             except asyncio.CancelledError:
+                raise
+            except ProviderDailyQuota:
+                log.error("Дневная квота провайдера исчерпана; обработчик остановлен")
                 raise
             except (ValueError, KeyError, TypeError, json.JSONDecodeError):
                 log.error("Некорректная команда media; обработчик остановлен")

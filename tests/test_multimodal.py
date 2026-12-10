@@ -79,6 +79,27 @@ async def test_oversize_split_preserves_all_frames(tmp_path):
 
 
 @pytest.mark.anyio
+async def test_ten_frames_reach_model_in_rank_order(tmp_path):
+    frames = []
+    for i in range(10):
+        path = tmp_path / f'{i}.jpg'
+        path.write_bytes(b'jpeg')
+        frames.append({'id': f'f{i}', 'path': path, 'time_s': i})
+    calls = []
+
+    class Provider:
+        async def describe_many(self, prompt, selected):
+            calls.append([f['id'] for f in selected])
+            return ModelResult(json.dumps(payload([{'source_id': selected[0]['id'],
+                                                    'observation': 'Cafe A'}])), 'vision', 'test')
+
+    result = await extract_multimodal(Provider(), [], frames, top_n=10)
+    assert calls == [['f0', 'f1', 'f2', 'f3', 'f4', 'f5'], ['f6', 'f7', 'f8', 'f9']]
+    assert [frame['id'] for frame in result['frames_used']] == [f'f{i}' for i in range(10)]
+    assert [e['source_id'] for e in result['places'][0]['evidence']] == ['f0', 'f6']
+
+
+@pytest.mark.anyio
 async def test_worker_downloads_ranked_top3_and_uses_joint_extractor(tmp_path):
     ids = [str(uuid4()) for _ in range(6)]
     records = [{'id': ids[0], 'kind': 'metadata', 'bucket': 'b', 'object_key': 'meta.json'},
@@ -111,6 +132,45 @@ async def test_worker_downloads_ranked_top3_and_uses_joint_extractor(tmp_path):
 
 
 @pytest.mark.anyio
+async def test_worker_runs_advice_on_extracted_places(tmp_path):
+    ids = [str(uuid4()) for _ in range(3)]
+    records = [{'id': ids[0], 'kind': 'metadata', 'bucket': 'b', 'object_key': 'meta.json'},
+               {'id': ids[1], 'kind': 'frames_manifest', 'bucket': 'b', 'object_key': 'manifest.json'},
+               {'id': ids[2], 'kind': 'frame_1', 'bucket': 'b', 'object_key': 'frame.jpg'}]
+    data = {'meta.json': json.dumps({'description': 'Cafe A: проверьте цены'}).encode(),
+            'manifest.json': json.dumps({'diverse': [{'frame': 'frame.jpg', 'time_s': 2}]}).encode(),
+            'frame.jpg': b'jpeg'}
+
+    class Storage:
+        async def download(self, bucket, key, path):
+            path.write_bytes(data[key])
+        async def upload(self, job, video, stage, files):
+            self.output = json.loads(files['place_mentions'].read_text(encoding='utf-8'))
+            return []
+
+    class Vision:
+        async def describe_many(self, prompt, frames):
+            return ModelResult(json.dumps(payload([{'source_id': frames[0]['id'], 'observation': 'Cafe A'}])),
+                               'vision', 'test')
+
+    class Advice:
+        async def generate(self, prompt):
+            assert 'Cafe A' in prompt and 'caption:0' in prompt
+            body = {'items': [{'place_ref': 'p0', 'type': 'caution', 'action_scope': 'shopping',
+                               'action': 'Проверить цены', 'condition': None, 'alternative_to': None,
+                               'source_ids': ['caption:0']}]}
+            return ModelResult(json.dumps(body), 'model', 'test', {'total_tokens': 10})
+
+    event = {k: str(uuid4()) for k in ('event_id', 'job_id', 'video_id', 'stage_id')}
+    event.update(type='llm.requested', schema_version=1)
+    repo = SimpleNamespace(artifacts_input=AsyncMock(return_value=(None, records)), finish_frames=AsyncMock())
+    storage = Storage()
+    await handle_llm(event, repo, storage, SimpleNamespace(scratch_dir=tmp_path, extraction_top_n=10), Vision(), Advice())
+    assert storage.output['author_advice']['items'][0]['evidence'][0]['quote'] == 'Cafe A: проверьте цены'
+    assert repo.finish_frames.await_args.kwargs == {'kind': 'llm'}
+
+
+@pytest.mark.anyio
 @pytest.mark.parametrize('asr_enabled', [True, False])
 async def test_coordinator_skips_duplicate_vlm_and_forwards_frames(asr_enabled):
     from contextlib import asynccontextmanager
@@ -124,14 +184,14 @@ async def test_coordinator_skips_duplicate_vlm_and_forwards_frames(asr_enabled):
             if 'processed_messages' in sql or 'FOR UPDATE' in sql:
                 return uuid4()
             if "a.kind='audio'" in sql:
-                return True
+                return asr_enabled
             if "llm.requested" in sql:
                 return False
             raise AssertionError(sql)
         async def fetch(self, sql, *args):
             if 'kind,status' in sql:
                 return [{'kind': 'frames', 'status': 'completed'}] + ([{'kind': 'asr', 'status': 'completed'}] if asr_enabled else [])
-            assert "'^frame_[0-9]+$'" in sql and 'frames_manifest' in args[1]
+            assert 'frame_[0-9]+' in sql and 'frames_manifest' in args[1]
             return [{'id': 'frame-id'}, {'id': 'metadata-id'}, {'id': 'manifest-id'}]
         async def execute(self, sql, *args):
             self.writes.append(args)
@@ -147,3 +207,39 @@ async def test_coordinator_skips_duplicate_vlm_and_forwards_frames(asr_enabled):
     assert len(conn.writes) == 1 and conn.writes[0][1] == 'llm'
     command = json.loads(conn.writes[0][3])
     assert command['artifact_ids'] == ['frame-id', 'metadata-id', 'manifest-id']
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize('frame_status,asr_topic,asr_status', [
+    ('failed', 'asr', 'completed'), ('completed', 'asr', 'failed'), ('completed', None, None),
+])
+async def test_failed_or_unavailable_required_stage_stops_extraction(frame_status, asr_topic, asr_status):
+    from contextlib import asynccontextmanager
+
+    class Connection:
+        def __init__(self):
+            self.writes = []
+        @asynccontextmanager
+        async def transaction(self):
+            yield self
+        async def fetchval(self, sql, *args):
+            if 'processed_messages' in sql or 'FOR UPDATE' in sql:
+                return uuid4()
+            if "a.kind='audio'" in sql:
+                return True
+            raise AssertionError(sql)
+        async def fetch(self, sql, *args):
+            return ([{'kind': 'frames', 'status': frame_status}]
+                    + ([{'kind': 'asr', 'status': asr_status}] if asr_status else []))
+        async def execute(self, sql, *args):
+            self.writes.append(sql)
+    conn = Connection()
+    class Pool:
+        @asynccontextmanager
+        async def acquire(self):
+            yield conn
+    event = {k: str(uuid4()) for k in ('event_id', 'job_id', 'video_id', 'stage_id')}
+    event.update(type='frames.completed', schema_version=1)
+    assert await Repository(Pool(), 'media', 'events').coordinate(event, 'frames', asr_topic, 'vlm', 'llm', 'geo')
+    assert any("status='partial'" in sql for sql in conn.writes)
+    assert not any('outbox' in sql for sql in conn.writes)

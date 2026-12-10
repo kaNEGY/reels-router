@@ -26,24 +26,29 @@ Author tips require literal text quotes.\nText sources:\n'''
 
 
 def image_position(image):
-    if "slide_index" in image:
-        return {"slide_index": image["slide_index"]}
-    return {"time_s": image["time_s"]}
+    return {key: image[key] for key in ('shortcode', 'slide_index', 'time_s', 'rank') if key in image}
 
 
 def validate_frames(frames, top_n=3, *, all_slides=False):
-    if not all_slides and (type(top_n) is not int or not 1 <= top_n <= 3):
-        raise ValueError('top_n должен быть целым от 1 до 3 для текущего запроса')
+    if not all_slides and (type(top_n) is not int or not 1 <= top_n <= 10):
+        raise ValueError('top_n должен быть целым от 1 до 10')
     selected = frames if all_slides else frames[:top_n]
     ids = set()
+    slide_index, slide_count, slide_has_time = 0, 0, False
     for frame in selected:
         if not isinstance(frame.get('id'), str) or not frame['id'] or frame['id'] in ids:
             raise ValueError('Нужны уникальные ID кадров')
         ids.add(frame['id'])
         if all_slides:
-            if type(frame.get("slide_index")) is not int or frame["slide_index"] != len(ids):
+            index = frame.get('slide_index')
+            if type(index) is not int or index not in (slide_index, slide_index + 1) or index < 1:
                 raise ValueError("Нарушена нумерация слайдов")
-        elif type(frame.get('time_s')) not in (int, float) or not math.isfinite(frame['time_s']) or frame['time_s'] < 0:
+            if index != slide_index:
+                slide_index, slide_count, slide_has_time = index, 0, 'time_s' in frame
+            slide_count += 1
+            if ('time_s' in frame) != slide_has_time or (not slide_has_time and slide_count > 1) or slide_count > 10:
+                raise ValueError('Некорректный набор изображений слайда')
+        if (not all_slides or 'time_s' in frame) and (type(frame.get('time_s')) not in (int, float) or not math.isfinite(frame['time_s']) or frame['time_s'] < 0):
             raise ValueError('Некорректный таймкод кадра')
         if not frame['path'].is_file():
             raise FileNotFoundError('Отобранный кадр отсутствует')
@@ -149,7 +154,7 @@ async def extract_batch(provider, sources, selected, prompt, limited):
     except Exception as error:
         if len(selected) < 2:
             raise
-        was_truncated = 'slide_index' in selected[0] and isinstance(error, ProviderOutputLimit)
+        was_truncated = isinstance(error, ProviderOutputLimit)
         if getattr(error, 'status_code', None) != 413 and not was_truncated:
             raise
         # Если общий запрос не помещается в бюджет, каждый кадр всё равно
@@ -170,10 +175,10 @@ async def extract_multimodal(provider, sources, frames, top_n=3, *, all_slides=F
     limited = budget <= 1000
     if limited:
         prompt += '\nOutput budget is small: at most 3 specific POIs, prioritize image-supported ones. Short quotes and descriptions. At most 3 regions. This is a partial extraction; do not claim completeness.'
-    if all_slides and len(selected) > 3:
+    if len(selected) > 3:
         parts = [
-            await extract_batch(provider, sources, selected[start:start+3], prompt, limited)
-            for start in range(0, len(selected), 3)
+            await extract_batch(provider, sources, selected[start:start+6], prompt, limited)
+            for start in range(0, len(selected), 6)
         ]
         return merge_extractions(parts, selected, 'used_batched_requests')
     return await extract_batch(provider, sources, selected, prompt, limited)

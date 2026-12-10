@@ -30,6 +30,24 @@ async def run_command(*args, timeout):
     return stdout
 
 
+async def prepare_video_file(video, folder, settings):
+    """Одинаковая проверка и извлечение первой аудиодорожки для любого видео."""
+    video, folder = Path(video), Path(folder)
+    probe = json.loads(await run_command("ffprobe", "-v", "error", "-show_format", "-show_streams",
+                                         "-of", "json", video, timeout=30))
+    duration = float(probe.get("format", {}).get("duration", 0))
+    if duration <= 0 or duration > settings.max_video_seconds:
+        raise ValueError("Длительность видео недоступна или превышает лимит")
+    result = {"video": video}
+    if any(stream.get("codec_type") == "audio" for stream in probe.get("streams", [])):
+        audio = folder / "audio.flac"
+        await run_command("ffmpeg", "-nostdin", "-v", "error", "-i", video, "-map", "0:a:0",
+                          "-ar", "16000", "-ac", "1", "-c:a", "flac", audio,
+                          timeout=settings.stage_timeout_seconds)
+        result["audio"] = audio
+    return duration, result
+
+
 async def prepare(url, folder, settings):
     if urlsplit(url).path.startswith("/p/"):
         return await prepare_carousel(url, folder, settings)
@@ -45,22 +63,12 @@ async def prepare(url, folder, settings):
     video = files[0]
     info_files = list(folder.glob("video.*.info.json")) + list(folder.glob("video.info.json"))
     info = json.loads(info_files[0].read_text(encoding="utf-8")) if info_files else {}
-    probe = json.loads(await run_command("ffprobe", "-v", "error", "-show_format", "-show_streams",
-                                         "-of", "json", video, timeout=30))
-    duration = float(probe.get("format", {}).get("duration", 0))
-    if duration <= 0 or duration > settings.max_video_seconds:
-        raise ValueError("Длительность видео недоступна или превышает лимит")
+    duration, result = await prepare_video_file(video, folder, settings)
     metadata = {key: info.get(key) for key in ("id", "title", "description", "uploader", "upload_date")}
     metadata.update(duration_seconds=duration,
                     subtitle_languages=list((info.get("subtitles") or {}).keys()),
                     automatic_caption_languages=list((info.get("automatic_captions") or {}).keys()))
     metadata_path = folder / "metadata.json"
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False), encoding="utf-8")
-    result = {"video": video, "metadata": metadata_path}
-    if any(stream.get("codec_type") == "audio" for stream in probe.get("streams", [])):
-        audio = folder / "audio.flac"
-        await run_command("ffmpeg", "-nostdin", "-v", "error", "-i", video, "-map", "0:a:0",
-                          "-ar", "16000", "-ac", "1", "-c:a", "flac", audio,
-                          timeout=settings.stage_timeout_seconds)
-        result["audio"] = audio
+    result["metadata"] = metadata_path
     return result

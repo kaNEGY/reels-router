@@ -44,25 +44,49 @@ class ProviderOutputLimit(ProviderError):
     """Модель остановилась до завершения структурированного ответа."""
 
 
+class ProviderDailyQuota(ProviderError):
+    """Дневная квота исчерпана; немедленные повторы не помогут."""
+
+
 class OpenAICompatible:
-    def __init__(self, client: httpx.AsyncClient, base_url: str, api_key: str, model: str, provider: str, chat_options=None):
+    def __init__(self, client: httpx.AsyncClient, base_url: str, api_key: str, model: str, provider: str, chat_options=None, *, expected_model=None, retry_429=True, retry_transient=False, visual_defaults=True, split_visual_on_error=True):
         if not all((base_url, api_key, model, provider)):
             raise ValueError("Не заданы настройки провайдера")
         self.client, self.base_url, self.model, self.provider = client, base_url.rstrip("/"), model, provider
         self.chat_options = chat_options or {}
+        self.expected_model = expected_model
+        self.retry_429 = retry_429
+        self.retry_transient = retry_transient
+        self.visual_defaults = visual_defaults
+        self.split_visual_on_error = split_visual_on_error
         self.headers = {"Authorization": f"Bearer {api_key}", "User-Agent": "reels-router/0.1"}
 
     async def _post(self, path, **kwargs):
+        transient_retried = False
         try:
             for attempt in range(4):
-                response = await self.client.post(self.base_url + path, headers=self.headers, **kwargs)
-                if response.status_code != 429 or attempt == 3:
+                try:
+                    response = await self.client.post(self.base_url + path, headers=self.headers, **kwargs)
+                except (httpx.NetworkError, httpx.TimeoutException, httpx.RemoteProtocolError):
+                    if not self.retry_transient or transient_retried or attempt == 3:
+                        raise
+                    transient_retried = True
+                    await asyncio.sleep(2)
+                    continue
+                if (self.retry_transient and not transient_retried and attempt < 3
+                        and response.status_code in {408, 500, 502, 503, 504}):
+                    transient_retried = True
+                    await asyncio.sleep(2)
+                    continue
+                if response.status_code != 429 or attempt == 3 or not self.retry_429:
                     break
                 # Ошибка размера не лечится ожиданием: вызывающий уменьшит бюджет.
                 try:
                     message = str(response.json().get('error', {}).get('message', ''))
                 except ValueError:
                     message = ''
+                if 'per day' in message.lower():
+                    raise ProviderDailyQuota('Дневная квота провайдера исчерпана', 429)
                 if 'request too large' in message.lower():
                     raise ProviderError('Превышен бюджет токенов запроса', 413)
                 try:
@@ -91,6 +115,8 @@ class OpenAICompatible:
     async def _chat(self, content, **options) -> ModelResult:
         data = await self._post("/chat/completions", json={"model": self.model,
                                 "messages": [{"role": "user", "content": content}], **self.chat_options, **options})
+        if self.expected_model is not None and data.get("model") != self.expected_model:
+            raise ProviderError("Провайдер вернул неожиданную модель")
         try:
             if data['choices'][0].get('finish_reason') == 'length':
                 raise ProviderOutputLimit('Ответ модели обрезан по лимиту токенов')
@@ -99,7 +125,7 @@ class OpenAICompatible:
                 raise TypeError
         except (KeyError, IndexError, TypeError):
             raise ProviderError("В ответе модели нет текста") from None
-        return ModelResult(text, self.model, self.provider, data.get("usage"))
+        return ModelResult(text, data["model"] if self.expected_model is not None else self.model, self.provider, data.get("usage"))
 
     async def generate(self, prompt: str) -> ModelResult:
         return await self._chat(prompt)
@@ -110,8 +136,8 @@ class OpenAICompatible:
                                  {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + encoded}}])
 
     async def describe_many(self, prompt: str, frames: list[dict]) -> ModelResult:
-        if len(frames) > 3:
-            raise ValueError('Максимум три кадра в запросе')
+        if len(frames) > 6:
+            raise ValueError('Максимум шесть кадров в запросе')
         content = [{"type": "text", "text": prompt}]
         size = len(prompt.encode('utf-8'))
         for frame in frames:
@@ -124,7 +150,13 @@ class OpenAICompatible:
             encoded = base64.b64encode(raw).decode('ascii')
             label = (f"Slide source_id={frame['id']}; slide_index={frame['slide_index']}"
                      if "slide_index" in frame else f"Frame source_id={frame['id']}; time_s={frame['time_s']}")
+            if 'slide_index' in frame and 'time_s' in frame:
+                label += f"; time_s={frame['time_s']}"
+            if 'rank' in frame:
+                label += f"; rank={frame['rank']}"
             content += [{"type": "text", "text": label},
                         {"type": "image_url", "image_url": {"url": 'data:image/jpeg;base64,' + encoded}}]
-        options = {'max_completion_tokens': 4000, **self.chat_options}
-        return await self._chat(content, response_format={"type": "json_object"}, temperature=0.1, **options)
+        options = ({'max_completion_tokens': 4000, 'response_format': {'type': 'json_object'},
+                    'temperature': 0.1} if self.visual_defaults else {})
+        options.update(self.chat_options)
+        return await self._chat(content, **options)

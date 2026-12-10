@@ -49,8 +49,8 @@ class Settings(BaseSettings):
     carousel_max_side: int = Field(default=1280, gt=0)
     gemma_model: str = "google/embeddinggemma-2"
     gemma_cpu_threads: int = 3
-    frame_top_k: int = 3
-    extraction_top_n: int = 3
+    frame_top_k: int = Field(default=10, ge=1, le=10)
+    extraction_top_n: int = Field(default=10, ge=1, le=10)
     extraction_max_output_tokens: int = 4000
     extraction_reasoning_effort: str = ""
     asr_provider: str = ""
@@ -66,3 +66,12 @@ class Settings(BaseSettings):
     vlm_base_url: str = ""
     vlm_api_key: str = ""
     vlm_model: str = ""
+    # Отдельный профиль модели для общего сервисного и dataset pipeline.
+    glm_provider: str = "streamlake"
+    glm_base_url: str = ""
+    glm_api_key: str = ""
+    glm_model: str = ""
+    glm_expected_model: str = "glm-5.3-flash"
+    glm_temperature: float = Field(default=1.0, ge=0, le=2)
+    glm_top_p: float = Field(default=0.95, gt=0, le=1)
+    glm_reasoning_effort: str = "high"

@@ -10,6 +10,25 @@ from reels_router.frames_worker import handle_frames
 from reels_router.providers import ModelResult
 from reels_router.vlm_worker import handle_vlm
 from reels_router.storage import Storage
+from reels_router import media
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize('has_audio', [False, True])
+async def test_common_video_preparation_checks_audio(monkeypatch, tmp_path, has_audio):
+    calls = []
+    async def command(*args, timeout):
+        calls.append(args)
+        if args[0] == 'ffprobe':
+            return json.dumps({'format': {'duration': '12.5'}, 'streams': [
+                {'codec_type': 'video'}, *([{'codec_type': 'audio'}] if has_audio else [])]}).encode()
+        return b''
+    monkeypatch.setattr(media, 'run_command', command)
+    settings = type('Settings', (), {'max_video_seconds': 180, 'stage_timeout_seconds': 60})()
+    duration, files = await media.prepare_video_file(tmp_path / 'video.mp4', tmp_path, settings)
+    assert duration == 12.5
+    assert ('audio' in files) == has_audio
+    assert len(calls) == (2 if has_audio else 1)
 
 
 @pytest.mark.anyio

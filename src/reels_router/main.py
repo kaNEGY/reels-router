@@ -11,11 +11,13 @@ import asyncpg
 import httpx
 from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from fastapi import FastAPI, Header, HTTPException, Request, Response
+from starlette.concurrency import run_in_threadpool
 
 from .repository import IdempotencyConflict, InvalidSelection, InvalidStage, Repository
 from .asr_worker import handle_asr
 from .media_worker import consume
 from .providers import OpenAICompatible
+from .routing_pilot import RoutePilotRequest, plan_confirmed_job
 from .schemas import CreateJob, JobAccepted, Selections, StageRequest
 from .settings import Settings
 from .storage import Storage
@@ -24,6 +26,42 @@ from .llm_worker import handle_llm
 from .geo_worker import Geoapify, handle_geo
 
 log = logging.getLogger(__name__)
+
+
+def resolve_llm_config(settings):
+    """Явный выбор профиля без подмены его настройками другого этапа."""
+    glm = (settings.glm_base_url, settings.glm_api_key, settings.glm_model)
+    legacy = (settings.llm_provider, settings.llm_base_url, settings.llm_api_key, settings.llm_model)
+    if any(glm):
+        if not all(glm) or not settings.glm_provider or not settings.glm_expected_model or not settings.glm_reasoning_effort:
+            raise RuntimeError("Укажите GLM_PROVIDER, GLM_BASE_URL, GLM_API_KEY, GLM_MODEL, GLM_EXPECTED_MODEL и GLM_REASONING_EFFORT")
+        if any(legacy):
+            raise RuntimeError("Настройте только один профиль извлечения: GLM или LLM")
+        return "glm"
+    if any(legacy) and not all(legacy):
+        raise RuntimeError("Укажите все LLM_PROVIDER, LLM_BASE_URL, LLM_API_KEY и LLM_MODEL")
+    return "legacy" if all(legacy) else None
+
+
+def make_extraction_providers(client, settings, profile):
+    if profile == "glm":
+        options = {"temperature": settings.glm_temperature, "top_p": settings.glm_top_p,
+                   "reasoning_effort": settings.glm_reasoning_effort,
+                   "response_format": {"type": "json_object"}}
+        return tuple(OpenAICompatible(
+            client, settings.glm_base_url, settings.glm_api_key, settings.glm_model,
+            settings.glm_provider, dict(options), expected_model=settings.glm_expected_model,
+            retry_429=False, retry_transient=True, visual_defaults=False, split_visual_on_error=False,
+        ) for _ in range(3))
+    base_options = {}
+    if settings.extraction_reasoning_effort:
+        base_options["reasoning_effort"] = settings.extraction_reasoning_effort
+    def legacy(options):
+        return OpenAICompatible(client, settings.llm_base_url, settings.llm_api_key,
+                                settings.llm_model, settings.llm_provider, {**base_options, **options})
+    return (legacy({"max_completion_tokens": 420, "temperature": 0}),
+            legacy({"max_completion_tokens": 1000, "temperature": 0, "response_format": {"type": "json_object"}}),
+            legacy({"max_completion_tokens": 820, "temperature": 0, "response_format": {"type": "json_object"}}))
 
 
 async def publish_loop(repository, producer):
@@ -60,13 +98,13 @@ async def lifespan(app: FastAPI):
     settings = Settings()
     asr_config = (settings.asr_provider, settings.asr_base_url, settings.asr_api_key, settings.asr_model)
     vlm_config = (settings.vlm_provider, settings.vlm_base_url, settings.vlm_api_key, settings.vlm_model)
-    llm_config = (settings.llm_provider, settings.llm_base_url, settings.llm_api_key, settings.llm_model)
+    llm_profile = resolve_llm_config(settings)
+    if llm_profile == "glm" and any(vlm_config):
+        log.info("Отдельный VLM этап отключён: изображения обрабатывает GLM pipeline")
     if any(asr_config) and not all(asr_config):
         raise RuntimeError("Укажите все ASR_PROVIDER, ASR_BASE_URL, ASR_API_KEY и ASR_MODEL")
-    if any(vlm_config) and not all(vlm_config):
+    if llm_profile != "glm" and any(vlm_config) and not all(vlm_config):
         raise RuntimeError("Укажите все VLM_PROVIDER, VLM_BASE_URL, VLM_API_KEY и VLM_MODEL")
-    if any(llm_config) and not all(llm_config):
-        raise RuntimeError("Укажите все LLM_PROVIDER, LLM_BASE_URL, LLM_API_KEY и LLM_MODEL")
     pool = await asyncpg.create_pool(
         host=settings.pg_host, port=settings.pg_port, database=settings.pg_database,
         user=settings.pg_user, password=settings.pg_password, ssl=settings.pg_sslmode,
@@ -90,11 +128,11 @@ async def lifespan(app: FastAPI):
     vlm_consumer = (AIOKafkaConsumer(settings.kafka_topic_vlm, group_id=settings.kafka_group_vlm,
                                     enable_auto_commit=False, auto_offset_reset="earliest",
                                     max_poll_interval_ms=7200000, **options)
-                    if all(vlm_config) else None)
+                    if llm_profile != "glm" and all(vlm_config) else None)
     llm_consumer = (AIOKafkaConsumer(settings.kafka_topic_llm, group_id=settings.kafka_group_llm,
                                     enable_auto_commit=False, auto_offset_reset="earliest",
                                     max_poll_interval_ms=1800000, **options)
-                    if all(llm_config) else None)
+                    if llm_profile else None)
     geo_consumer = (AIOKafkaConsumer(settings.kafka_topic_geo, group_id=settings.kafka_group_geo,
                                     enable_auto_commit=False, auto_offset_reset="earliest",
                                     max_poll_interval_ms=7200000, **options)
@@ -136,18 +174,10 @@ async def lifespan(app: FastAPI):
             app.state.tasks.append(asyncio.create_task(consume(vlm_consumer, app.state.repository,
                                                               Storage(settings), settings, handler=vlm_handler)))
         if llm_consumer:
-            extraction_options = {'max_completion_tokens': settings.extraction_max_output_tokens}
-            if settings.extraction_reasoning_effort:
-                extraction_options['reasoning_effort'] = settings.extraction_reasoning_effort
-            extraction_provider = OpenAICompatible(
-                client, settings.vlm_base_url if vlm_consumer else settings.llm_base_url,
-                settings.vlm_api_key if vlm_consumer else settings.llm_api_key,
-                settings.vlm_model if vlm_consumer else settings.llm_model,
-                settings.vlm_provider if vlm_consumer else settings.llm_provider, extraction_options)
+            extraction_provider, advice_provider, text_provider = make_extraction_providers(client, settings, llm_profile)
             async def llm_handler(event, repository, storage, worker_settings):
-                # Совместный запрос требует vision-модели, когда есть кадры.
                 await handle_llm(event, repository, storage, worker_settings,
-                                 extraction_provider)
+                                 extraction_provider, advice_provider, text_provider)
             app.state.tasks.append(asyncio.create_task(consume(llm_consumer, app.state.repository,
                                                               Storage(settings), settings, handler=llm_handler)))
         if geo_consumer:
@@ -229,6 +259,28 @@ async def select_places(job_id: UUID, body: Selections, request: Request):
     if not found:
         raise HTTPException(status_code=404, detail="Задача не найдена")
     return await request.app.state.repository.get(job_id)
+
+
+def require_internal_token(settings, x_internal_token):
+    if not settings.internal_api_token:
+        raise HTTPException(status_code=503, detail="Внутренний API отключён")
+    if not hmac.compare_digest(settings.internal_api_token.encode(), x_internal_token.encode()):
+        raise HTTPException(status_code=401, detail="Неверный токен")
+
+
+@app.post("/internal/jobs/{job_id}/itinerary", tags=["experimental"])
+async def plan_job_itinerary(job_id: UUID, body: RoutePilotRequest, request: Request,
+                             x_internal_token: str = Header(default="")):
+    require_internal_token(request.app.state.settings, x_internal_token)
+    job = await request.app.state.repository.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+    if job["status"] not in {"completed", "partial"}:
+        raise HTTPException(status_code=409, detail="Сначала заверши уточнение мест")
+    try:
+        return await run_in_threadpool(plan_confirmed_job, job, body)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
 
 
 @app.post("/internal/stages/{kind}", status_code=202)

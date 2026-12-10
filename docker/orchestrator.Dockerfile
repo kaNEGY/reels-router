@@ -1,9 +1,10 @@
 FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app:/app/src
 WORKDIR /app
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt && useradd --system --uid 10001 app
+COPY requirements.txt requirements-itinerary.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-itinerary.txt && useradd --system --uid 10001 app
 COPY src/reels_router ./src/reels_router
+COPY src/itinerary*.py src/route_*.py src/geoapify_places.py ./src/
 RUN chmod -R a+rX /app/src
 USER 10001
 EXPOSE 8000
