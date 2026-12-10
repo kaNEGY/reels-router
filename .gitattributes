@@ -1,2 +1,4 @@
 /src/run_gemma_notebook.sh text eol=lf
 /.env.example text eol=lf
+dataset/frames/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+dataset/final_dataset.json filter=lfs diff=lfs merge=lfs -text
