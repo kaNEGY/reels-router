@@ -1,0 +1,2465 @@
+{
+  "dataset_version": "tokyo-routing-2026-12-09-v1",
+  "matrix_sha256": "7421ae480f6da2418c371cb7f99997c371fc356a5922c972a74d8eb2e31a05c0",
+  "pois_sha256": "9c0d22a266661506b5b4c673d803fc8fbffff1bd3432fb5448f094b95b36be5a",
+  "run_date_utc": "2026-12-09",
+  "plans": [
+    {
+      "method": "original",
+      "days_available": 1,
+      "budget_minutes": 360,
+      "visited_count": 3,
+      "walking_seconds": 11892,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q746216",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            },
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 15077,
+              "departure_seconds": 17777
+            }
+          ],
+          "walking_seconds": 11892,
+          "total_seconds": 20892
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q653433",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q418096",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q1378533",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q1033333",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q943255",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q183536",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "nearest",
+      "days_available": 1,
+      "budget_minutes": 360,
+      "visited_count": 4,
+      "walking_seconds": 9688,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4792,
+              "departure_seconds": 8392
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 9636,
+              "departure_seconds": 11436
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 13941,
+              "departure_seconds": 17541
+            }
+          ],
+          "walking_seconds": 9688,
+          "total_seconds": 20488
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q746216",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q653433",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q418096",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "two_opt",
+      "days_available": 1,
+      "budget_minutes": 360,
+      "visited_count": 4,
+      "walking_seconds": 7760,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 4865,
+              "departure_seconds": 8465
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 10164,
+              "departure_seconds": 13764
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 15008,
+              "departure_seconds": 16808
+            }
+          ],
+          "walking_seconds": 7760,
+          "total_seconds": 18560
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q746216",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q653433",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q418096",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "exact",
+      "days_available": 1,
+      "budget_minutes": 360,
+      "visited_count": 4,
+      "walking_seconds": 7760,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 4865,
+              "departure_seconds": 8465
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 10164,
+              "departure_seconds": 13764
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 15008,
+              "departure_seconds": 16808
+            }
+          ],
+          "walking_seconds": 7760,
+          "total_seconds": 18560
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q746216",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q653433",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q418096",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": true
+    },
+    {
+      "method": "original",
+      "days_available": 1,
+      "budget_minutes": 480,
+      "visited_count": 4,
+      "walking_seconds": 13399,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q746216",
+            "Q653433",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            },
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 15077,
+              "departure_seconds": 17777
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 18572,
+              "departure_seconds": 23972
+            }
+          ],
+          "walking_seconds": 13399,
+          "total_seconds": 27799
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q418096",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q1378533",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q1033333",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q943255",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q183536",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "nearest",
+      "days_available": 1,
+      "budget_minutes": 480,
+      "visited_count": 5,
+      "walking_seconds": 13567,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4792,
+              "departure_seconds": 8392
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 9636,
+              "departure_seconds": 11436
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 13941,
+              "departure_seconds": 17541
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 22245,
+              "departure_seconds": 24945
+            }
+          ],
+          "walking_seconds": 13567,
+          "total_seconds": 27067
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q746216",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q653433",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "two_opt",
+      "days_available": 1,
+      "budget_minutes": 480,
+      "visited_count": 5,
+      "walking_seconds": 11640,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q943255",
+            "Q1033333",
+            "Q183536",
+            "Q1378533",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 1752,
+              "departure_seconds": 3552
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4796,
+              "departure_seconds": 8396
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 10095,
+              "departure_seconds": 13695
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 15280,
+              "departure_seconds": 17080
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 20318,
+              "departure_seconds": 23018
+            }
+          ],
+          "walking_seconds": 11640,
+          "total_seconds": 25140
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q746216",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q653433",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "exact",
+      "days_available": 1,
+      "budget_minutes": 480,
+      "visited_count": 5,
+      "walking_seconds": 11640,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q418096",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 2125,
+              "departure_seconds": 4825
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 8060,
+              "departure_seconds": 9860
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 11445,
+              "departure_seconds": 15045
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 16744,
+              "departure_seconds": 20344
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 21588,
+              "departure_seconds": 23388
+            }
+          ],
+          "walking_seconds": 11640,
+          "total_seconds": 25140
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q746216",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q653433",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": true
+    },
+    {
+      "method": "original",
+      "days_available": 2,
+      "budget_minutes": 360,
+      "visited_count": 6,
+      "walking_seconds": 22671,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q746216",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            },
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 15077,
+              "departure_seconds": 17777
+            }
+          ],
+          "walking_seconds": 11892,
+          "total_seconds": 20892
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q653433",
+            "Q418096",
+            "Q1378533",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 3827,
+              "departure_seconds": 9227
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 11463,
+              "departure_seconds": 14163
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 17398,
+              "departure_seconds": 19198
+            }
+          ],
+          "walking_seconds": 10779,
+          "total_seconds": 20679
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q1033333",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q943255",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q183536",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "nearest",
+      "days_available": 2,
+      "budget_minutes": 360,
+      "visited_count": 7,
+      "walking_seconds": 18132,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4792,
+              "departure_seconds": 8392
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 9636,
+              "departure_seconds": 11436
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 13941,
+              "departure_seconds": 17541
+            }
+          ],
+          "walking_seconds": 9688,
+          "total_seconds": 20488
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q418096",
+            "Q746216",
+            "Q653433",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 2125,
+              "departure_seconds": 4825
+            },
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 6522,
+              "departure_seconds": 9222
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 10017,
+              "departure_seconds": 15417
+            }
+          ],
+          "walking_seconds": 8444,
+          "total_seconds": 19244
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "two_opt",
+      "days_available": 2,
+      "budget_minutes": 360,
+      "visited_count": 7,
+      "walking_seconds": 16027,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 4865,
+              "departure_seconds": 8465
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 10164,
+              "departure_seconds": 13764
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 15008,
+              "departure_seconds": 16808
+            }
+          ],
+          "walking_seconds": 7760,
+          "total_seconds": 18560
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 14245,
+              "departure_seconds": 16945
+            }
+          ],
+          "walking_seconds": 8267,
+          "total_seconds": 19067
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "exact",
+      "days_available": 2,
+      "budget_minutes": 360,
+      "visited_count": 7,
+      "walking_seconds": 16027,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 14245,
+              "departure_seconds": 16945
+            }
+          ],
+          "walking_seconds": 8267,
+          "total_seconds": 19067
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 4865,
+              "departure_seconds": 8465
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 10164,
+              "departure_seconds": 13764
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 15008,
+              "departure_seconds": 16808
+            }
+          ],
+          "walking_seconds": 7760,
+          "total_seconds": 18560
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q615183",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q57965",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": true
+    },
+    {
+      "method": "original",
+      "days_available": 2,
+      "budget_minutes": 480,
+      "visited_count": 9,
+      "walking_seconds": 26967,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q746216",
+            "Q653433",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            },
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 15077,
+              "departure_seconds": 17777
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 18572,
+              "departure_seconds": 23972
+            }
+          ],
+          "walking_seconds": 13399,
+          "total_seconds": 27799
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q418096",
+            "Q1378533",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 2125,
+              "departure_seconds": 4825
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 8060,
+              "departure_seconds": 9860
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 11372,
+              "departure_seconds": 14972
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 16216,
+              "departure_seconds": 18016
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 20521,
+              "departure_seconds": 24121
+            }
+          ],
+          "walking_seconds": 13568,
+          "total_seconds": 27068
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "nearest",
+      "days_available": 2,
+      "budget_minutes": 480,
+      "visited_count": 9,
+      "walking_seconds": 25544,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4792,
+              "departure_seconds": 8392
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 9636,
+              "departure_seconds": 11436
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 13941,
+              "departure_seconds": 17541
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 22245,
+              "departure_seconds": 24945
+            }
+          ],
+          "walking_seconds": 13567,
+          "total_seconds": 27067
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 13874,
+              "departure_seconds": 16574
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 17959,
+              "departure_seconds": 21559
+            }
+          ],
+          "walking_seconds": 11977,
+          "total_seconds": 26377
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "two_opt",
+      "days_available": 2,
+      "budget_minutes": 480,
+      "visited_count": 9,
+      "walking_seconds": 23617,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q943255",
+            "Q1033333",
+            "Q183536",
+            "Q1378533",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 1752,
+              "departure_seconds": 3552
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4796,
+              "departure_seconds": 8396
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 10095,
+              "departure_seconds": 13695
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 15280,
+              "departure_seconds": 17080
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 20318,
+              "departure_seconds": 23018
+            }
+          ],
+          "walking_seconds": 11640,
+          "total_seconds": 25140
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 13874,
+              "departure_seconds": 16574
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 17959,
+              "departure_seconds": 21559
+            }
+          ],
+          "walking_seconds": 11977,
+          "total_seconds": 26377
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "exact",
+      "days_available": 2,
+      "budget_minutes": 480,
+      "visited_count": 9,
+      "walking_seconds": 23617,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 13874,
+              "departure_seconds": 16574
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 17959,
+              "departure_seconds": 21559
+            }
+          ],
+          "walking_seconds": 11977,
+          "total_seconds": 26377
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q418096",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 2125,
+              "departure_seconds": 4825
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 8060,
+              "departure_seconds": 9860
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 11445,
+              "departure_seconds": 15045
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 16744,
+              "departure_seconds": 20344
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 21588,
+              "departure_seconds": 23388
+            }
+          ],
+          "walking_seconds": 11640,
+          "total_seconds": 25140
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": true
+    },
+    {
+      "method": "original",
+      "days_available": 3,
+      "budget_minutes": 360,
+      "visited_count": 9,
+      "walking_seconds": 31717,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q746216",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            },
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 15077,
+              "departure_seconds": 17777
+            }
+          ],
+          "walking_seconds": 11892,
+          "total_seconds": 20892
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q653433",
+            "Q418096",
+            "Q1378533",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 3827,
+              "departure_seconds": 9227
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 11463,
+              "departure_seconds": 14163
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 17398,
+              "departure_seconds": 19198
+            }
+          ],
+          "walking_seconds": 10779,
+          "total_seconds": 20679
+        },
+        {
+          "day": 3,
+          "route": [
+            "Q283196",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 2350,
+              "departure_seconds": 5950
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 7194,
+              "departure_seconds": 8994
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 11499,
+              "departure_seconds": 15099
+            }
+          ],
+          "walking_seconds": 9046,
+          "total_seconds": 18046
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "nearest",
+      "days_available": 3,
+      "budget_minutes": 360,
+      "visited_count": 9,
+      "walking_seconds": 28486,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4792,
+              "departure_seconds": 8392
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 9636,
+              "departure_seconds": 11436
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 13941,
+              "departure_seconds": 17541
+            }
+          ],
+          "walking_seconds": 9688,
+          "total_seconds": 20488
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q418096",
+            "Q746216",
+            "Q653433",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 2125,
+              "departure_seconds": 4825
+            },
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 6522,
+              "departure_seconds": 9222
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 10017,
+              "departure_seconds": 15417
+            }
+          ],
+          "walking_seconds": 8444,
+          "total_seconds": 19244
+        },
+        {
+          "day": 3,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            }
+          ],
+          "walking_seconds": 10354,
+          "total_seconds": 16654
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "two_opt",
+      "days_available": 3,
+      "budget_minutes": 360,
+      "visited_count": 9,
+      "walking_seconds": 26381,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 4865,
+              "departure_seconds": 8465
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 10164,
+              "departure_seconds": 13764
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 15008,
+              "departure_seconds": 16808
+            }
+          ],
+          "walking_seconds": 7760,
+          "total_seconds": 18560
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 14245,
+              "departure_seconds": 16945
+            }
+          ],
+          "walking_seconds": 8267,
+          "total_seconds": 19067
+        },
+        {
+          "day": 3,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            }
+          ],
+          "walking_seconds": 10354,
+          "total_seconds": 16654
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "exact",
+      "days_available": 3,
+      "budget_minutes": 360,
+      "visited_count": 9,
+      "walking_seconds": 26381,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            }
+          ],
+          "walking_seconds": 10354,
+          "total_seconds": 16654
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 14245,
+              "departure_seconds": 16945
+            }
+          ],
+          "walking_seconds": 8267,
+          "total_seconds": 19067
+        },
+        {
+          "day": 3,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 4865,
+              "departure_seconds": 8465
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 10164,
+              "departure_seconds": 13764
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 15008,
+              "departure_seconds": 16808
+            }
+          ],
+          "walking_seconds": 7760,
+          "total_seconds": 18560
+        }
+      ],
+      "unvisited": [
+        {
+          "poi_id": "Q287165",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q21083961",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        },
+        {
+          "poi_id": "Q776863",
+          "reason": "not_in_returned_plan",
+          "fits_single_stop_day": true
+        }
+      ],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": true
+    },
+    {
+      "method": "original",
+      "days_available": 3,
+      "budget_minutes": 480,
+      "visited_count": 12,
+      "walking_seconds": 42962,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q615183",
+            "Q57965",
+            "Q746216",
+            "Q653433",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 4151,
+              "departure_seconds": 6851
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 8236,
+              "departure_seconds": 11836
+            },
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 15077,
+              "departure_seconds": 17777
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 18572,
+              "departure_seconds": 23972
+            }
+          ],
+          "walking_seconds": 13399,
+          "total_seconds": 27799
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q418096",
+            "Q1378533",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 2125,
+              "departure_seconds": 4825
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 8060,
+              "departure_seconds": 9860
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 11372,
+              "departure_seconds": 14972
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 16216,
+              "departure_seconds": 18016
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 20521,
+              "departure_seconds": 24121
+            }
+          ],
+          "walking_seconds": 13568,
+          "total_seconds": 27068
+        },
+        {
+          "day": 3,
+          "route": [
+            "Q283196",
+            "Q287165",
+            "Q21083961",
+            "Q776863",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q287165",
+              "arrival_seconds": 6362,
+              "departure_seconds": 9962
+            },
+            {
+              "poi_id": "Q21083961",
+              "arrival_seconds": 11698,
+              "departure_seconds": 13498
+            },
+            {
+              "poi_id": "Q776863",
+              "arrival_seconds": 16387,
+              "departure_seconds": 19987
+            }
+          ],
+          "walking_seconds": 15995,
+          "total_seconds": 24995
+        }
+      ],
+      "unvisited": [],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "nearest",
+      "days_available": 3,
+      "budget_minutes": 480,
+      "visited_count": 12,
+      "walking_seconds": 39958,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q1033333",
+            "Q943255",
+            "Q183536",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4792,
+              "departure_seconds": 8392
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 9636,
+              "departure_seconds": 11436
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 13941,
+              "departure_seconds": 17541
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 22245,
+              "departure_seconds": 24945
+            }
+          ],
+          "walking_seconds": 13567,
+          "total_seconds": 27067
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 13874,
+              "departure_seconds": 16574
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 17959,
+              "departure_seconds": 21559
+            }
+          ],
+          "walking_seconds": 11977,
+          "total_seconds": 26377
+        },
+        {
+          "day": 3,
+          "route": [
+            "Q283196",
+            "Q776863",
+            "Q287165",
+            "Q21083961",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q776863",
+              "arrival_seconds": 5006,
+              "departure_seconds": 8606
+            },
+            {
+              "poi_id": "Q287165",
+              "arrival_seconds": 10279,
+              "departure_seconds": 13879
+            },
+            {
+              "poi_id": "Q21083961",
+              "arrival_seconds": 15615,
+              "departure_seconds": 17415
+            }
+          ],
+          "walking_seconds": 14414,
+          "total_seconds": 23414
+        }
+      ],
+      "unvisited": [],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "two_opt",
+      "days_available": 3,
+      "budget_minutes": 480,
+      "visited_count": 12,
+      "walking_seconds": 38031,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q943255",
+            "Q1033333",
+            "Q183536",
+            "Q1378533",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 1752,
+              "departure_seconds": 3552
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 4796,
+              "departure_seconds": 8396
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 10095,
+              "departure_seconds": 13695
+            },
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 15280,
+              "departure_seconds": 17080
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 20318,
+              "departure_seconds": 23018
+            }
+          ],
+          "walking_seconds": 11640,
+          "total_seconds": 25140
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 13874,
+              "departure_seconds": 16574
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 17959,
+              "departure_seconds": 21559
+            }
+          ],
+          "walking_seconds": 11977,
+          "total_seconds": 26377
+        },
+        {
+          "day": 3,
+          "route": [
+            "Q283196",
+            "Q776863",
+            "Q287165",
+            "Q21083961",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q776863",
+              "arrival_seconds": 5006,
+              "departure_seconds": 8606
+            },
+            {
+              "poi_id": "Q287165",
+              "arrival_seconds": 10279,
+              "departure_seconds": 13879
+            },
+            {
+              "poi_id": "Q21083961",
+              "arrival_seconds": 15615,
+              "departure_seconds": 17415
+            }
+          ],
+          "walking_seconds": 14414,
+          "total_seconds": 23414
+        }
+      ],
+      "unvisited": [],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": false
+    },
+    {
+      "method": "exact",
+      "days_available": 3,
+      "budget_minutes": 480,
+      "visited_count": 12,
+      "walking_seconds": 36745,
+      "itinerary": [
+        {
+          "day": 1,
+          "route": [
+            "Q283196",
+            "Q746216",
+            "Q653433",
+            "Q615183",
+            "Q57965",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q746216",
+              "arrival_seconds": 3114,
+              "departure_seconds": 5814
+            },
+            {
+              "poi_id": "Q653433",
+              "arrival_seconds": 6609,
+              "departure_seconds": 12009
+            },
+            {
+              "poi_id": "Q615183",
+              "arrival_seconds": 13874,
+              "departure_seconds": 16574
+            },
+            {
+              "poi_id": "Q57965",
+              "arrival_seconds": 17959,
+              "departure_seconds": 21559
+            }
+          ],
+          "walking_seconds": 11977,
+          "total_seconds": 26377
+        },
+        {
+          "day": 2,
+          "route": [
+            "Q283196",
+            "Q1378533",
+            "Q183536",
+            "Q1033333",
+            "Q943255",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q1378533",
+              "arrival_seconds": 1480,
+              "departure_seconds": 3280
+            },
+            {
+              "poi_id": "Q183536",
+              "arrival_seconds": 4865,
+              "departure_seconds": 8465
+            },
+            {
+              "poi_id": "Q1033333",
+              "arrival_seconds": 10164,
+              "departure_seconds": 13764
+            },
+            {
+              "poi_id": "Q943255",
+              "arrival_seconds": 15008,
+              "departure_seconds": 16808
+            }
+          ],
+          "walking_seconds": 7760,
+          "total_seconds": 18560
+        },
+        {
+          "day": 3,
+          "route": [
+            "Q283196",
+            "Q21083961",
+            "Q287165",
+            "Q776863",
+            "Q418096",
+            "Q283196"
+          ],
+          "stops": [
+            {
+              "poi_id": "Q21083961",
+              "arrival_seconds": 5997,
+              "departure_seconds": 7797
+            },
+            {
+              "poi_id": "Q287165",
+              "arrival_seconds": 9533,
+              "departure_seconds": 13133
+            },
+            {
+              "poi_id": "Q776863",
+              "arrival_seconds": 14806,
+              "departure_seconds": 18406
+            },
+            {
+              "poi_id": "Q418096",
+              "arrival_seconds": 23886,
+              "departure_seconds": 26586
+            }
+          ],
+          "walking_seconds": 17008,
+          "total_seconds": 28708
+        }
+      ],
+      "unvisited": [],
+      "objective": "max_visited_then_min_walking",
+      "optimal_for_model": true
+    }
+  ]
+}

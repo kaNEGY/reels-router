@@ -1,0 +1,60 @@
+{
+  "timezone": "Asia/Tokyo",
+  "mode": "walk",
+  "walk_buffer": 1.2,
+  "places": [
+    {
+      "id": "terrace",
+      "name": "Терраса Асакусы и инфоцентр",
+      "lat": 35.71065,
+      "lon": 139.79652,
+      "category": "viewpoint",
+      "duration_min": 20,
+      "required": true,
+      "opening": {"2026-12-16": [{"opens": "09:00", "closes": "22:00"}]}
+    },
+    {
+      "id": "gate",
+      "name": "Каминаримон",
+      "lat": 35.71112,
+      "lon": 139.7965,
+      "category": "landmark",
+      "duration_min": 15,
+      "opening": {"2026-12-16": [{"opens": "09:00", "closes": "18:00"}]}
+    },
+    {
+      "id": "sensoji",
+      "name": "Главный зал Сэнсо-дзи",
+      "lat": 35.71472,
+      "lon": 139.79675,
+      "category": "temple",
+      "duration_min": 30,
+      "opening": {"2026-12-16": [{"opens": "06:30", "closes": "17:00"}]}
+    },
+    {
+      "id": "skytree",
+      "name": "Tokyo Skytree",
+      "lat": 35.71006,
+      "lon": 139.8107,
+      "category": "viewpoint",
+      "duration_min": 60,
+      "required": true,
+      "opening": {"2026-12-16": [{"opens": "10:00", "closes": "22:00", "last_entry": "21:00"}]}
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-16",
+      "start_id": "terrace",
+      "earliest_start": "12:45",
+      "latest_start": "13:15",
+      "finish_by": "18:00",
+      "lunch": {"place_id": "terrace", "earliest": "12:00", "latest_end": "14:00", "duration_min": 45}
+    }
+  ],
+  "reels": [
+    {"id": "asakusa-demo", "transcript": "Инфоцентр с террасой находится напротив ворот Каминаримон, это просто ориентир. А ещё в Асакусе стоит посмотреть главный зал Сэнсо-дзи."}
+  ],
+  "preferences": "Сначала на террасу, потом обед, а уже после обеда на Skytree. Хочу быть на Skytree в момент заката.",
+  "sunset_by_date": {"2026-12-16": "16:27"}
+}
