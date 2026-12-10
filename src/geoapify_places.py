@@ -9,20 +9,20 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
-def load_api_key(env_file):
-    """Переменная окружения имеет приоритет над GEOAPIFY_API_KEY в .env."""
-    key = os.getenv("GEOAPIFY_API_KEY", "").strip()
+def load_api_key(env_file, variable="GEOAPIFY_API_KEY"):
+    """Переменная окружения имеет приоритет над локальным .env."""
+    key = os.getenv(variable, "").strip()
     if key:
         return key
     path = Path(env_file)
     if path.exists():
         for line in path.read_text(encoding="utf-8-sig").splitlines():
             name, separator, value = line.partition("=")
-            if separator and name.strip() == "GEOAPIFY_API_KEY":
+            if separator and name.strip() == variable:
                 key = value.strip().strip("\"'")
                 break
     if not key:
-        raise ValueError("Задайте GEOAPIFY_API_KEY в окружении или локальном .env")
+        raise ValueError(f"Задайте {variable} в окружении или локальном .env")
     return key
 
 
@@ -39,10 +39,12 @@ class GeoapifyClient:
         url = "https://api.geoapify.com/" + endpoint
         headers = {"User-Agent": "reels-router-research/0.1"}
         data = None
-        if body is None:
-            url += "?" + urlencode({**params, "apiKey": self._api_key})
-        else:
-            headers.update({"x-api-key": self._api_key, "Content-Type": "application/json"})
+        if body is None or params is not None:
+            url += "?" + urlencode({**(params or {}), "apiKey": self._api_key})
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+            if params is None:
+                headers["x-api-key"] = self._api_key
             data = json.dumps(body).encode("utf-8")
         started = time.perf_counter()
         for attempt in range(2):
@@ -93,6 +95,14 @@ class GeoapifyClient:
         return self._request("v2/places", params={
             "categories": category, "filter": f"circle:{lon},{lat},{radius}",
             "bias": f"proximity:{lon},{lat}", "limit": limit, "lang": "en",
+        })
+
+    def route_matrix(self, sources, targets, mode="walk"):
+        """Направленные времена Geoapify. Координаты передаются как lon, lat."""
+        return self._request("v1/routematrix", params={}, body={
+            "mode": mode,
+            "sources": [{"location": point} for point in sources],
+            "targets": [{"location": point} for point in targets],
         })
 
 
