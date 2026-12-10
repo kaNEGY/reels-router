@@ -1,0 +1,16 @@
+case,variant,visits,walk_min,wait_min,opening_violations
+1x8h,pr12_exact,4,242,0,0
+1x8h,pr12_two_opt,4,247,0,1
+1x8h,pr13_common,4,247,0,1
+1x8h,pr13_hours,4,242,0,0
+1x8h,pr13_hours_glm,4,242,0,0
+2x8h,pr12_exact,8,489,0,0
+2x8h,pr12_two_opt,8,489,0,1
+2x8h,pr13_common,8,489,0,1
+2x8h,pr13_hours,8,549,0,0
+2x8h,pr13_hours_glm,7,484,0,0
+2x6h,pr12_exact,5,339,0,0
+2x6h,pr12_two_opt,4,360,0,1
+2x6h,pr13_common,5,339,0,1
+2x6h,pr13_hours,5,339,0,0
+2x6h,pr13_hours_glm,5,411,0,0
