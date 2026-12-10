@@ -1,0 +1,40 @@
+{
+  "signals": [
+    {
+      "kind": "role",
+      "place_id": "gate",
+      "other_id": null,
+      "value": "landmark",
+      "day": null,
+      "source_id": "reel:asakusa-demo:transcript",
+      "quote": "ворот Каминаримон, это просто ориентир"
+    },
+    {
+      "kind": "before",
+      "place_id": "terrace",
+      "other_id": "lunch:2026-12-16",
+      "value": null,
+      "day": null,
+      "source_id": "user",
+      "quote": "Сначала на террасу, потом обед"
+    },
+    {
+      "kind": "before",
+      "place_id": "lunch:2026-12-16",
+      "other_id": "skytree",
+      "value": null,
+      "day": null,
+      "source_id": "user",
+      "quote": "после обеда на Skytree"
+    },
+    {
+      "kind": "prefer_time",
+      "place_id": "skytree",
+      "other_id": null,
+      "value": "sunset",
+      "day": null,
+      "source_id": "user",
+      "quote": "Хочу быть на Skytree в момент заката"
+    }
+  ]
+}
