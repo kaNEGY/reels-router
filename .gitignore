@@ -35,6 +35,7 @@ data/raw/
 *.safetensors
 *.onnx
 outputs/
+/dataset/frames/
 mlruns/
 wandb/
 *.log
