@@ -7,6 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    research_enable_live: bool = False
     pg_host: str = "localhost"
     pg_port: int = 5432
     pg_database: str = "reels_router"

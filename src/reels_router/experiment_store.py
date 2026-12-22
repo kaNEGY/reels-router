@@ -1,19 +1,36 @@
-"""Хранилище экспериментов PostgreSQL. Каждая операция открывает свою сессию."""
+"""Хранилище экспериментов PostgreSQL для API и CLI."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from sqlalchemy import (
-    URL, BigInteger, CheckConstraint, DateTime, Double, ForeignKey, Index,
-    MetaData, String, delete, func, select,
+    URL,
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Double,
+    ForeignKey,
+    Index,
+    MetaData,
+    String,
+    delete,
+    func,
+    select,
 )
 from sqlalchemy.dialects.postgresql import JSONB, insert
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from .experiment_contract import (
-    Experiment, ExperimentFilters, ExperimentPage, ExperimentStore, Metric, MetricReport,
+    Experiment,
+    ExperimentFilters,
+    ExperimentPage,
+    ExperimentStore,
+    Metric,
+    MetricReport,
 )
 from .settings import Settings
 
@@ -47,7 +64,7 @@ class ExperimentRow(Base):
     dataset_sha256: Mapped[str | None]
     status: Mapped[str]
     source: Mapped[str]
-    config: Mapped[dict] = mapped_column(JSONB)
+    config: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     owner_id: Mapped[str | None]
 
@@ -67,8 +84,16 @@ class MetricRow(Base):
 
 
 class SQLAlchemyExperimentStore(ExperimentStore):
-    def __init__(self, engine: AsyncEngine):
-        self.sessions = async_sessionmaker(engine)
+    def __init__(self, source: AsyncEngine | AsyncSession) -> None:
+        self.source = source
+
+    @asynccontextmanager
+    async def _session(self) -> AsyncIterator[AsyncSession]:
+        if isinstance(self.source, AsyncSession):
+            yield self.source
+        else:
+            async with AsyncSession(self.source) as session:
+                yield session
 
     async def list_experiments(self, filters: ExperimentFilters) -> ExperimentPage:
         query = select(ExperimentRow)
@@ -80,7 +105,7 @@ class SQLAlchemyExperimentStore(ExperimentStore):
             query = query.where(ExperimentRow.config["kind"].astext == filters.kind)
 
         page = query.order_by(ExperimentRow.created_at, ExperimentRow.id)
-        async with self.sessions() as session:
+        async with self._session() as session:
             total = await session.scalar(select(func.count()).select_from(query.subquery()))
             rows = await session.scalars(page.limit(filters.limit).offset(filters.offset))
             return ExperimentPage(
@@ -89,20 +114,20 @@ class SQLAlchemyExperimentStore(ExperimentStore):
             )
 
     async def get_experiment(self, experiment_id: UUID) -> Experiment | None:
-        async with self.sessions() as session:
+        async with self._session() as session:
             row = await session.get(ExperimentRow, experiment_id)
             return Experiment.model_validate(row, from_attributes=True) if row else None
 
     async def get_metrics(self, experiment_id: UUID) -> list[Metric]:
         query = select(MetricRow).where(MetricRow.experiment_id == experiment_id)
-        async with self.sessions() as session:
+        async with self._session() as session:
             rows = await session.scalars(query.order_by(MetricRow.name, MetricRow.split))
             return [Metric.model_validate(row, from_attributes=True) for row in rows]
 
     async def save_run(self, experiment: Experiment, metrics: list[Metric], owner_id: str) -> None:
         if experiment.source != "run" or not owner_id:
             raise ValueError("Для запуска нужны source=run и владелец")
-        async with self.sessions.begin() as session:
+        async with self._session() as session, session.begin():
             await _save(session, experiment, metrics, owner_id)
 
     async def complete_run(
@@ -110,7 +135,7 @@ class SQLAlchemyExperimentStore(ExperimentStore):
         model_id: str, dataset_sha256: str,
     ) -> None:
         # За время расчёта запуск могли изменить или удалить. Не создаём его повторно.
-        async with self.sessions.begin() as session:
+        async with self._session() as session, session.begin():
             row = await session.get(ExperimentRow, queued.id, with_for_update=True)
             if row is None or row.source != "run" or row.owner_id != owner_id:
                 raise ValueError("Запуск владельца не найден")
@@ -130,14 +155,14 @@ class SQLAlchemyExperimentStore(ExperimentStore):
             raise ValueError("Для каждого эксперимента нужен ровно один отчёт с тем же UUID")
         if any(item.source != "imported" for item in experiments):
             raise ValueError("Импорт принимает только source=imported")
-        async with self.sessions.begin() as session:
+        async with self._session() as session, session.begin():
             for item in sorted(experiments, key=lambda exp: exp.id):
                 await _save(session, item, by_id[item.id], None)
 
     async def delete_run(
         self, experiment_id: UUID, owner_id: str,
     ) -> Literal["deleted", "missing", "forbidden"]:
-        async with self.sessions.begin() as session:
+        async with self._session() as session, session.begin():
             row = await session.get(ExperimentRow, experiment_id, with_for_update=True)
             if row is None:
                 return "missing"

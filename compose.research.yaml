@@ -1,0 +1,56 @@
+name: reels-router-research
+services:
+  db:
+    image: postgres:16
+    network_mode: bridge
+    environment:
+      POSTGRES_DB: reels_router_research
+      POSTGRES_USER: reels_router
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?Задайте пароль локальной PostgreSQL}
+    volumes:
+      - research_pg:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${RESEARCH_PORT:-8010}:8000"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "reels_router", "-d", "reels_router_research"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: docker/orchestrator.Dockerfile
+    network_mode: service:db
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PG_HOST: 127.0.0.1
+      PG_PORT: "5432"
+      PG_DATABASE: reels_router_research
+      PG_USER: reels_router
+      PG_SSLMODE: disable
+      PG_PASSWORD: ${PG_PASSWORD:?Задайте пароль локальной PostgreSQL}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?Задайте секрет JWT}
+      AUTH_USERS: ${AUTH_USERS:?Задайте локальных пользователей с хешами паролей}
+      RESEARCH_ENABLE_LIVE: ${RESEARCH_ENABLE_LIVE:-false}
+      GLM_PROVIDER: ${GLM_PROVIDER:-streamlake}
+      GLM_BASE_URL: ${GLM_BASE_URL:-}
+      GLM_API_KEY: ${GLM_API_KEY:-}
+      GLM_MODEL: ${GLM_MODEL:-}
+    volumes:
+      - ./dataset:/app/dataset:ro
+    command:
+      - sh
+      - -ec
+      - |
+        alembic upgrade head
+        python -m scripts.experiments import
+        exec uvicorn reels_router.research_app:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+volumes:
+  research_pg:

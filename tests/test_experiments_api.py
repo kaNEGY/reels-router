@@ -1,6 +1,7 @@
 """Isolated API tests: no PostgreSQL, Kafka, external LLM or model weights."""
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
@@ -9,8 +10,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from reels_router.auth import get_actor
 from reels_router.experiment_contract import (
     Actor,
+    CreateExperiment,
     Experiment,
     ExperimentFilters,
     ExperimentPage,
@@ -18,11 +21,12 @@ from reels_router.experiment_contract import (
     ForwardResponse,
     Metric,
 )
+from reels_router.experiment_forward import ForwardUnavailable
 from reels_router.experiments_api import (
-    get_current_actor,
+    get_evaluator,
     get_experiment_store,
     get_forward_model,
-    router,
+    install_research_routes,
 )
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "checkpoint4_experiments.json"
@@ -86,29 +90,34 @@ class FakeForwardModel:
     async def forward(self, body: ForwardRequest) -> ForwardResponse:
         self.requests.append(body)
         if body.mode == "live":
-            raise RuntimeError("Live inference is disabled in this test")
+            raise ForwardUnavailable
         if body.publication != self.saved_response.publication:
             raise KeyError(body.publication)
         return self.saved_response
 
 
 @pytest.fixture
-
 def fixture_data() -> dict:
     return json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
 
 
 @pytest.fixture
-
 def client(fixture_data: dict):
     store = InMemoryStore(fixture_data)
     forward_model = FakeForwardModel(ForwardResponse.model_validate(fixture_data["forward"]["response"]))
     actor = Actor(id="test-editor", role="editor")
     app = FastAPI()
-    app.include_router(router)
-    app.state.experiment_store = store
+    install_research_routes(app)
+    def evaluate(body: CreateExperiment):
+        experiment = Experiment(
+            id=uuid4(), model_id="glm-5.3-flash", dataset_version=body.dataset_version,
+            status="completed", source="run", config=body.config, created_at=datetime.now(UTC),
+        )
+        return experiment, [Metric(name="micro_f1", value=0.8, unit="ratio", sample_size=2)]
+
+    app.dependency_overrides[get_evaluator] = lambda: evaluate
     app.state.forward_model = forward_model
-    app.dependency_overrides[get_current_actor] = lambda: actor
+    app.dependency_overrides[get_actor] = lambda: actor
     app.dependency_overrides[get_experiment_store] = lambda: store
     app.dependency_overrides[get_forward_model] = lambda: forward_model
     with TestClient(app) as test_client:
@@ -125,9 +134,16 @@ def test_info_is_public_and_describes_research_service(client):
 
 def test_missing_authentication_returns_401(client):
     http, _store, _model = client
-    http.app.dependency_overrides.pop(get_current_actor, None)
+    http.app.dependency_overrides.pop(get_actor, None)
+    from reels_router.auth import AuthSettings, get_auth_settings
+
+    http.app.dependency_overrides[get_auth_settings] = lambda: AuthSettings(
+        jwt_secret="test-secret" * 4,
+        users=[{"id": "test-editor", "role": "editor", "password_hash": "unused"}],
+    )
     response = http.get("/experiments")
     assert response.status_code == 401
+    assert response.json()["code"] == "invalid_token"
 
 
 def test_list_experiments_supports_filters_and_pagination(client):
@@ -144,7 +160,7 @@ def test_list_experiments_supports_filters_and_pagination(client):
 def test_compare_experiments_uses_fixture_metrics(client):
     http, _store, _model = client
     response = http.get(
-        "/experiments/compare",
+        "/models/compare",
         params={
             "left_id": "00000000-0000-4000-8000-000000000001",
             "right_id": "00000000-0000-4000-8000-000000000002",
@@ -168,7 +184,7 @@ def test_forward_returns_saved_fixture_response(client, fixture_data):
 def test_compare_same_experiment_returns_400(client):
     http, _store, _model = client
     response = http.get(
-        "/experiments/compare",
+        "/models/compare",
         params={
             "left_id": "00000000-0000-4000-8000-000000000001",
             "right_id": "00000000-0000-4000-8000-000000000001",
@@ -195,12 +211,13 @@ def test_create_read_metrics_delete_lifecycle(client, fixture_data):
     assert create_response.status_code == 201
     experiment = create_response.json()
     experiment_id = experiment["id"]
-    assert experiment["status"] == "queued"
+    assert experiment["status"] == "completed"
     assert experiment["source"] == "run"
 
     read_response = http.get(f"/experiments/{experiment_id}/metrics")
     assert read_response.status_code == 200
-    assert read_response.json() == {"experiment_id": experiment_id, "metrics": []}
+    assert read_response.json()["experiment_id"] == experiment_id
+    assert read_response.json()["metrics"][0]["value"] == 0.8
     assert UUID(experiment_id) in store.experiments
 
     delete_response = http.delete(f"/experiments/{experiment_id}")
@@ -211,7 +228,7 @@ def test_create_read_metrics_delete_lifecycle(client, fixture_data):
 def test_viewer_cannot_create_or_delete(client):
     http, store, _model = client
     app = http.app
-    app.dependency_overrides[get_current_actor] = lambda: Actor(id="test-viewer", role="viewer")
+    app.dependency_overrides[get_actor] = lambda: Actor(id="test-viewer", role="viewer")
     create_response = http.post(
         "/experiments",
         json={"dataset_version": "reels-117-v1", "config": {"kind": "poi_eval", "protocol": "strict"}},
@@ -220,3 +237,24 @@ def test_viewer_cannot_create_or_delete(client):
     delete_response = http.delete("/experiments/00000000-0000-4000-8000-000000000001")
     assert delete_response.status_code == 403
     assert UUID("00000000-0000-4000-8000-000000000001") in store.experiments
+
+
+def test_forward_live_requires_editor_and_fails_closed(client, fixture_data):
+    http, _store, model = client
+    body = {**fixture_data["forward"]["request"], "mode": "live"}
+    http.app.dependency_overrides[get_actor] = lambda: Actor(id="viewer", role="viewer")
+    assert http.post("/forward", json=body).status_code == 403
+    assert model.requests == []
+    http.app.dependency_overrides[get_actor] = lambda: Actor(id="editor", role="editor")
+    response = http.post("/forward", json=body)
+    assert response.status_code == 503
+    assert response.json()["code"] == "forward_unavailable"
+
+
+def test_compare_rejects_different_dataset_versions(client):
+    http, store, _model = client
+    left, right = store.experiments
+    store.experiments[right] = store.experiments[right].model_copy(update={"dataset_version": "other"})
+    response = http.get("/models/compare", params={"left_id": str(left), "right_id": str(right)})
+    assert response.status_code == 400
+    assert response.json()["code"] == "incompatible_dataset"
