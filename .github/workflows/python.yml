@@ -16,10 +16,53 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements-test.txt
+      - run: python -m pip install -r requirements-test.txt -r requirements-auth-test.txt
+      - run: >-
+          ruff check src/reels_router/auth.py src/reels_router/experiment_*.py
+          src/reels_router/experiments_api.py src/reels_router/research_app.py
+          tests/test_auth.py tests/test_experiment* scripts/checkpoint4_smoke.py
+      - run: mypy
       - run: python -m pytest tests
         env:
           PYTHONPATH: src
       - run: docker build -f docker/orchestrator.Dockerfile -t reels-router-orchestrator:ci .
       - run: docker build -f docker/media.Dockerfile -t reels-router-media:ci .
       - run: docker build -f docker/frames.Dockerfile -t reels-router-frames:ci .
+
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: git lfs pull --include="dataset/final_dataset.json"
+      - run: python -m pip install -r requirements-auth-test.txt
+      - name: Research API with PostgreSQL
+        run: |
+          export PG_PASSWORD="$(python -c 'from secrets import token_urlsafe; print(token_urlsafe(24))')"
+          export AUTH_JWT_SECRET="$(python -c 'from secrets import token_urlsafe; print(token_urlsafe(48))')"
+          export RESEARCH_EDITOR_PASSWORD="$(python -c 'from secrets import token_urlsafe; print(token_urlsafe(24))')"
+          export RESEARCH_VIEWER_PASSWORD="$(python -c 'from secrets import token_urlsafe; print(token_urlsafe(24))')"
+          AUTH_USERS="$(python - <<'PY'
+          import json
+          import os
+          from pwdlib import PasswordHash
+
+          hasher = PasswordHash.recommended()
+          print(json.dumps([
+              {"id": role, "role": role, "password_hash": hasher.hash(os.environ[f"RESEARCH_{role.upper()}_PASSWORD"])}
+              for role in ("editor", "viewer")
+          ]))
+          PY
+          )"
+          export AUTH_USERS
+          trap 'docker compose -f compose.research.yaml logs' ERR
+          docker compose -f compose.research.yaml up --build --wait
+          run_id="$(python -m scripts.checkpoint4_smoke)"
+          docker compose -f compose.research.yaml restart api
+          curl --retry 15 --retry-all-errors --retry-delay 1 --fail http://127.0.0.1:8010/health
+          python -m scripts.checkpoint4_smoke --verify "$run_id"

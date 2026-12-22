@@ -1,0 +1,245 @@
+{
+  "experiments": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "model_id": "glm-5.3-flash",
+      "dataset_version": "reels-117-v1",
+      "dataset_sha256": "f07f296684a48a9633a19dcaabda43a64ff67f1857e76c5f7cbc24366550a179",
+      "status": "completed",
+      "source": "imported",
+      "config": {
+        "kind": "poi_eval",
+        "protocol": "strict"
+      },
+      "created_at": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "model_id": "glm-5.3-flash",
+      "dataset_version": "reels-117-v1",
+      "dataset_sha256": "f07f296684a48a9633a19dcaabda43a64ff67f1857e76c5f7cbc24366550a179",
+      "status": "completed",
+      "source": "imported",
+      "config": {
+        "kind": "poi_eval",
+        "protocol": "reviewed_aliases"
+      },
+      "created_at": "2026-12-10T12:00:00Z"
+    }
+  ],
+  "metrics": [
+    {
+      "experiment_id": "00000000-0000-4000-8000-000000000001",
+      "metrics": [
+        {
+          "name": "micro_f1",
+          "value": 0.41316685584562995,
+          "unit": "ratio",
+          "split": "all",
+          "sample_size": 117
+        }
+      ]
+    },
+    {
+      "experiment_id": "00000000-0000-4000-8000-000000000002",
+      "metrics": [
+        {
+          "name": "micro_f1",
+          "value": 0.8581157775255391,
+          "unit": "ratio",
+          "split": "all",
+          "sample_size": 117
+        }
+      ]
+    }
+  ],
+  "create_request": {
+    "dataset_version": "reels-117-v1",
+    "config": {
+      "kind": "poi_eval",
+      "protocol": "reviewed_aliases"
+    }
+  },
+  "forward": {
+    "request": {
+      "publication": "Deo6s-wMczX",
+      "model_id": "glm-5.3-flash",
+      "mode": "saved"
+    },
+    "response": {
+      "publication": "Deo6s-wMczX",
+      "model_id": "glm-5.3-flash",
+      "source": "saved",
+      "places": [
+        {
+          "name": "Kyushu",
+          "evidence": [
+            {
+              "source_id": "speech:4",
+              "quote": "Кюсю"
+            }
+          ]
+        },
+        {
+          "name": "Okinawa",
+          "evidence": [
+            {
+              "source_id": "speech:4",
+              "quote": "Окинава"
+            }
+          ]
+        },
+        {
+          "name": "Fukuoka",
+          "evidence": [
+            {
+              "source_id": "speech:7",
+              "quote": "Фукуок"
+            }
+          ]
+        },
+        {
+          "name": "Sakurai Shrine",
+          "evidence": [
+            {
+              "source_id": "speech:7",
+              "quote": "Сакурай Шрайн"
+            }
+          ]
+        },
+        {
+          "name": "Kumamoto",
+          "evidence": [
+            {
+              "source_id": "speech:8",
+              "quote": "Кумамото"
+            }
+          ]
+        },
+        {
+          "name": "Kamishikimi Kumanoza Shrine",
+          "evidence": [
+            {
+              "source_id": "speech:8",
+              "quote": "Камешики Куманозу Шрайн"
+            }
+          ]
+        },
+        {
+          "name": "Beppu",
+          "evidence": [
+            {
+              "source_id": "speech:9",
+              "quote": "Беппу"
+            }
+          ]
+        },
+        {
+          "name": "Kashima",
+          "evidence": [
+            {
+              "source_id": "speech:10",
+              "quote": "Кашима"
+            }
+          ]
+        },
+        {
+          "name": "Yutoku Inari Shrine",
+          "evidence": [
+            {
+              "source_id": "speech:10",
+              "quote": "Ютакуэна Ришрайн"
+            }
+          ]
+        },
+        {
+          "name": "Hokkaido",
+          "evidence": [
+            {
+              "source_id": "speech:14",
+              "quote": "Хоккайдо"
+            }
+          ]
+        },
+        {
+          "name": "Sapporo",
+          "evidence": [
+            {
+              "source_id": "speech:16",
+              "quote": "Саппора"
+            }
+          ]
+        },
+        {
+          "name": "Takachiho",
+          "evidence": [
+            {
+              "source_id": "speech:18",
+              "quote": "Такачи Хил"
+            }
+          ]
+        },
+        {
+          "name": "Chubu",
+          "evidence": [
+            {
+              "source_id": "frame:1",
+              "quote": "Chubu",
+              "time_s": 66.0
+            }
+          ]
+        },
+        {
+          "name": "Ikema Bridge",
+          "evidence": [
+            {
+              "source_id": "frame:2",
+              "quote": "Ikema Bridge",
+              "time_s": 18.0
+            }
+          ]
+        },
+        {
+          "name": "Sakurai Futamigaura",
+          "evidence": [
+            {
+              "source_id": "frame:6",
+              "quote": "Sakurai Futamigaura",
+              "time_s": 24.0
+            }
+          ]
+        },
+        {
+          "name": "Shirakawa",
+          "evidence": [
+            {
+              "source_id": "frame:7",
+              "quote": "Shirakawa",
+              "time_s": 68.0
+            }
+          ]
+        },
+        {
+          "name": "Mt. Moiwa",
+          "evidence": [
+            {
+              "source_id": "frame:8",
+              "quote": "Mt. Moiwa",
+              "time_s": 51.0
+            }
+          ]
+        },
+        {
+          "name": "Sekizen-kan",
+          "evidence": [
+            {
+              "source_id": "frame:9",
+              "quote": "Sekizen-kan",
+              "time_s": 76.0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 .git
 .env
 .env.*
+local.env
 !.env.example
 .venv
 data
@@ -10,3 +11,4 @@ notebooks
 *.ipynb
 __pycache__
 *.pyc
+dataset

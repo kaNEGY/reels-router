@@ -11,10 +11,12 @@ import asyncpg
 import httpx
 from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from fastapi import FastAPI, Header, HTTPException, Request, Response
+from sqlalchemy.ext.asyncio import create_async_engine
 from starlette.concurrency import run_in_threadpool
 
 from .repository import IdempotencyConflict, InvalidSelection, InvalidStage, Repository
 from .asr_worker import handle_asr
+from .experiment_store import experiment_url
 from .media_worker import consume
 from .providers import OpenAICompatible
 from .routing_pilot import RoutePilotRequest, plan_confirmed_job
@@ -24,6 +26,8 @@ from .storage import Storage
 from .vlm_worker import handle_vlm
 from .llm_worker import handle_llm
 from .geo_worker import Geoapify, handle_geo
+from .experiments_api import install_research_routes
+from .research_app import configure_research
 
 log = logging.getLogger(__name__)
 
@@ -138,6 +142,7 @@ async def lifespan(app: FastAPI):
                                     max_poll_interval_ms=7200000, **options)
                     if settings.geoapify_api_key else None)
     client = httpx.AsyncClient(timeout=httpx.Timeout(120.0)) if any((asr_consumer, vlm_consumer, llm_consumer, geo_consumer)) else None
+    experiment_engine = create_async_engine(experiment_url(settings))
     try:
         await producer.start()
         await consumer.start()
@@ -150,6 +155,7 @@ async def lifespan(app: FastAPI):
         if geo_consumer:
             await geo_consumer.start()
         app.state.repository = Repository(pool, settings.kafka_topic_media, settings.kafka_topic_events)
+        configure_research(app, settings, experiment_engine, client)
         app.state.settings = settings
         app.state.publisher = asyncio.create_task(publish_loop(app.state.repository, producer))
         app.state.coordinator = asyncio.create_task(coordinate_loop(app.state.repository, consumer,
@@ -207,10 +213,12 @@ async def lifespan(app: FastAPI):
             await client.aclose()
         await consumer.stop()
         await producer.stop()
+        await experiment_engine.dispose()
         await pool.close()
 
 
 app = FastAPI(title="Reels Router", lifespan=lifespan)
+install_research_routes(app)
 
 
 @app.get("/health/live")
