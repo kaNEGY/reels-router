@@ -421,7 +421,15 @@ Caption + OCR + ASR + Visual
 
 Исследовательское FastAPI показывает сохранённые эксперименты, сравнивает протоколы сопоставления названий и пересчитывает micro-F1 по датасету. PostgreSQL хранит параметры и метрики, JWT ограничивает создание и удаление, Swagger позволяет выполнить запросы из браузера.
 
-Для проверки поднимите API и PostgreSQL по [инструкции запуска](docs/checkpoint4_api.md#запуск-для-проверки). После миграции и импорта откройте [Swagger](http://127.0.0.1:8010/docs) или выполните [пример с curl](docs/checkpoint4_api.md#пример-на-данных-проекта). Ключи моделей нужны только для опционального живого `forward`.
+Создайте локальный `.env.research` по [инструкции запуска](docs/checkpoint4_api.md#запуск-для-проверки), затем выполните из корня репозитория:
+
+```sh
+git lfs pull --include="dataset/final_dataset.json"
+docker compose --env-file .env.research -f compose.research.yaml up --build --wait
+curl --fail http://127.0.0.1:8010/info
+```
+
+Compose поднимет API и PostgreSQL, применит миграции и загрузит сохранённые результаты. Откройте [Swagger](http://127.0.0.1:8010/docs) или пройдите [сценарий с JWT и curl](docs/checkpoint4_api.md#пример-на-данных-проекта). Ключи моделей нужны только для опционального живого `forward`.
 
 [Требования организаторов](https://docs.google.com/document/d/1xAoTVa6h70qxN3r0BBO4HL7Hd_L1iQ8b2Rxg8UFixYs/edit?tab=t.0) · [Хранилище и пересчёт](docs/experiment-store.md) · [Метрики и датасет](ML.ipynb)
 
