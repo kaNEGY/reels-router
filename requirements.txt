@@ -4,6 +4,8 @@ pwdlib[argon2]==0.3.0
 python-multipart==0.0.22
 uvicorn==0.34.2
 asyncpg==0.30.0
+SQLAlchemy[asyncio]==2.0.49
+alembic==1.18.4
 aiokafka==0.12.0
 pydantic-settings==2.9.1
 boto3==1.40.0
