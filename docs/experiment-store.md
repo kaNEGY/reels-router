@@ -42,7 +42,7 @@ python -m scripts.experiments import checkpoint4-results.json
 
 ## Пользовательские запуски
 
-При старте сервиса `app.state.experiment_store` получает [реализацию](../src/reels_router/experiment_store.py) интерфейса [ExperimentStore](../src/reels_router/experiment_contract.py). Каждый метод открывает новую сессию. Список упорядочен по `created_at`, затем по UUID. Поле `total` учитывает фильтры до применения `limit` и `offset`.
+FastAPI передаёт SQLAlchemy-сессию через `Depends` и закрывает её после запроса. Для CLI [хранилище](../src/reels_router/experiment_store.py) открывает сессию на каждую операцию. Список упорядочен по `created_at`, затем по UUID. Поле `total` учитывает фильтры до применения `limit` и `offset`.
 
 `POST /experiments` пересчитывает и сохраняет метрики до ответа HTTP 201. Для уже сохранённого запуска со статусом `queued` укажите UUID и идентификатор владельца. Команда доступна из локального окружения с доступом к БД.
 

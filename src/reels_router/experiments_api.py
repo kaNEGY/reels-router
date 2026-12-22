@@ -1,15 +1,15 @@
 """HTTP API for research experiments.
 
-The router deliberately depends on the public ``ExperimentStore`` protocol,
-not on a concrete database implementation. Production wiring can provide a
-SQLAlchemy-backed store; tests can provide an in-memory implementation.
+Regular HTTP requests use a request-scoped database session. Tests can
+override the store with an in-memory implementation.
 """
 
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from typing import Annotated, Protocol, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, FastAPI, Query, Request, Response, status
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.concurrency import run_in_threadpool
 
 from .auth import AuthError, auth_error_handler, get_actor, require_editor
@@ -34,6 +34,7 @@ from .experiment_contract import (
 )
 from .experiment_evaluation import EvaluationUnavailable, execute_evaluation
 from .experiment_forward import ForwardUnavailable
+from .experiment_store import SQLAlchemyExperimentStore
 
 
 class ForwardModel(Protocol):
@@ -45,12 +46,20 @@ class ForwardModel(Protocol):
 router = APIRouter(tags=["research experiments"])
 
 
-def get_experiment_store(request: Request) -> ExperimentStore:
-    """Resolve the store installed by the application lifespan or a test."""
-    store = getattr(request.app.state, "experiment_store", None)
-    if store is None:
+async def get_experiment_session(request: Request) -> AsyncIterator[AsyncSession]:
+    sessions: async_sessionmaker[AsyncSession] | None = getattr(
+        request.app.state, "experiment_sessions", None,
+    )
+    if sessions is None:
         raise ResearchError(503, "store_unavailable", "Хранилище экспериментов недоступно")
-    return cast(ExperimentStore, store)
+    async with sessions() as session:
+        yield session
+
+
+def get_experiment_store(
+    session: Annotated[AsyncSession, Depends(get_experiment_session)],
+) -> ExperimentStore:
+    return SQLAlchemyExperimentStore(session)
 
 
 class ResearchError(Exception):

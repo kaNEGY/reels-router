@@ -48,7 +48,7 @@ from reels_router.auth import get_actor, require_editor
 from reels_router.experiment_contract import Actor
 ```
 
-**Граница интеграции**: в исходной ветке `checkpoint-4` обработчики экспериментов отсутствуют. Здесь не добавляем их реализацию. Проверяем зависимости через TestClient на тестовых `POST /experiments` и `DELETE /experiments/{experiment_id}`, используя `create_request` из общей фикстуры. При объединении с API зависимости нужно поставить на рабочие обработчики; после объединения требуется повторить проверки уже на них.
+Рабочие маршруты создания и удаления используют `require_editor`. Интеграционный тест проверяет реальный JWT и изменение данных в PostgreSQL. [Запуск сервиса и примеры curl](checkpoint4_api.md).
 
 **Локальная проверка**: Python 3.12, отдельное окружение. Сервисы, модель и PostgreSQL не нужны.
 
@@ -58,7 +58,7 @@ python3.12 -m venv .venv
 pip install -r requirements-auth-test.txt
 PYTHONPATH=src pytest tests/test_auth.py
 ruff check src/reels_router/auth.py src/reels_router/experiment_contract.py tests/test_auth.py
-mypy
+mypy src/reels_router/auth.py src/reels_router/experiment_contract.py
 ```
 
-**Область статических проверок**: Ruff проверяет модуль авторизации, общий контракт и тесты авторизации. Strict mypy проверяет авторизацию и контракт. Остальной существующий пайплайн в эту проверку типов не входит. Эти же команды добавлены в Python CI; полный набор тестов запускается после установки `requirements-test.txt`.
+Команды выше проверяют авторизацию отдельно. CI дополнительно проверяет исследовательское API и выполняет сквозной сценарий с PostgreSQL.

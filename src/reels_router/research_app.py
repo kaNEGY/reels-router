@@ -7,11 +7,11 @@ import httpx
 from fastapi import FastAPI, Request, Response
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 
 from .experiment_contract import HealthResponse
 from .experiment_forward import ResearchForward
-from .experiment_store import SQLAlchemyExperimentStore, experiment_url
+from .experiment_store import experiment_url
 from .experiments_api import install_research_routes
 from .providers import OpenAICompatible
 from .settings import Settings
@@ -40,7 +40,7 @@ def configure_research(
             split_visual_on_error=False,
         )
 
-    app.state.experiment_store = SQLAlchemyExperimentStore(engine)
+    app.state.experiment_sessions = async_sessionmaker(engine)
     app.state.experiment_engine = engine
     app.state.forward_model = ResearchForward(provider, settings.extraction_top_n)
 

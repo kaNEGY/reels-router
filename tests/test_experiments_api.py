@@ -116,7 +116,6 @@ def client(fixture_data: dict):
         return experiment, [Metric(name="micro_f1", value=0.8, unit="ratio", sample_size=2)]
 
     app.dependency_overrides[get_evaluator] = lambda: evaluate
-    app.state.experiment_store = store
     app.state.forward_model = forward_model
     app.dependency_overrides[get_actor] = lambda: actor
     app.dependency_overrides[get_experiment_store] = lambda: store
