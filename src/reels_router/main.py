@@ -11,10 +11,12 @@ import asyncpg
 import httpx
 from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from fastapi import FastAPI, Header, HTTPException, Request, Response
+from sqlalchemy.ext.asyncio import create_async_engine
 from starlette.concurrency import run_in_threadpool
 
 from .repository import IdempotencyConflict, InvalidSelection, InvalidStage, Repository
 from .asr_worker import handle_asr
+from .experiment_store import SQLAlchemyExperimentStore, experiment_url
 from .media_worker import consume
 from .providers import OpenAICompatible
 from .routing_pilot import RoutePilotRequest, plan_confirmed_job
@@ -138,6 +140,7 @@ async def lifespan(app: FastAPI):
                                     max_poll_interval_ms=7200000, **options)
                     if settings.geoapify_api_key else None)
     client = httpx.AsyncClient(timeout=httpx.Timeout(120.0)) if any((asr_consumer, vlm_consumer, llm_consumer, geo_consumer)) else None
+    experiment_engine = create_async_engine(experiment_url(settings))
     try:
         await producer.start()
         await consumer.start()
@@ -150,6 +153,7 @@ async def lifespan(app: FastAPI):
         if geo_consumer:
             await geo_consumer.start()
         app.state.repository = Repository(pool, settings.kafka_topic_media, settings.kafka_topic_events)
+        app.state.experiment_store = SQLAlchemyExperimentStore(experiment_engine)
         app.state.settings = settings
         app.state.publisher = asyncio.create_task(publish_loop(app.state.repository, producer))
         app.state.coordinator = asyncio.create_task(coordinate_loop(app.state.repository, consumer,
@@ -207,6 +211,7 @@ async def lifespan(app: FastAPI):
             await client.aclose()
         await consumer.stop()
         await producer.stop()
+        await experiment_engine.dispose()
         await pool.close()
 
 
