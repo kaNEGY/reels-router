@@ -27,6 +27,7 @@ from .storage import Storage
 from .vlm_worker import handle_vlm
 from .llm_worker import handle_llm
 from .geo_worker import Geoapify, handle_geo
+from .experiments_api import router as experiments_router
 
 log = logging.getLogger(__name__)
 
@@ -217,6 +218,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Reels Router", lifespan=lifespan)
+app.include_router(experiments_router)
 app.include_router(auth_router)
 app.add_exception_handler(AuthError, auth_error_handler)
 
