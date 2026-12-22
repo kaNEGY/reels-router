@@ -1,19 +1,34 @@
 """Хранилище экспериментов PostgreSQL. Каждая операция открывает свою сессию."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from sqlalchemy import (
-    URL, BigInteger, CheckConstraint, DateTime, Double, ForeignKey, Index,
-    MetaData, String, delete, func, select,
+    URL,
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Double,
+    ForeignKey,
+    Index,
+    MetaData,
+    String,
+    delete,
+    func,
+    select,
 )
 from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from .experiment_contract import (
-    Experiment, ExperimentFilters, ExperimentPage, ExperimentStore, Metric, MetricReport,
+    Experiment,
+    ExperimentFilters,
+    ExperimentPage,
+    ExperimentStore,
+    Metric,
+    MetricReport,
 )
 from .settings import Settings
 
@@ -47,7 +62,7 @@ class ExperimentRow(Base):
     dataset_sha256: Mapped[str | None]
     status: Mapped[str]
     source: Mapped[str]
-    config: Mapped[dict] = mapped_column(JSONB)
+    config: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     owner_id: Mapped[str | None]
 

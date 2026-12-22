@@ -5,12 +5,15 @@ not on a concrete database implementation. Production wiring can provide a
 SQLAlchemy-backed store; tests can provide an in-memory implementation.
 """
 
-from datetime import datetime, timezone
-from typing import Annotated, Protocol
-from uuid import UUID, uuid4
+from collections.abc import Callable
+from typing import Annotated, Protocol, cast
+from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Body, Depends, FastAPI, Query, Request, Response, status
+from starlette.concurrency import run_in_threadpool
 
+from .auth import AuthError, auth_error_handler, get_actor, require_editor
+from .auth import router as auth_router
 from .experiment_contract import (
     Actor,
     CompareEntry,
@@ -23,9 +26,14 @@ from .experiment_contract import (
     ExperimentStore,
     ForwardRequest,
     ForwardResponse,
+    Kind,
+    Metric,
     MetricReport,
     ServiceInfo,
+    Status,
 )
+from .experiment_evaluation import EvaluationUnavailable, execute_evaluation
+from .experiment_forward import ForwardUnavailable
 
 
 class ForwardModel(Protocol):
@@ -41,31 +49,34 @@ def get_experiment_store(request: Request) -> ExperimentStore:
     """Resolve the store installed by the application lifespan or a test."""
     store = getattr(request.app.state, "experiment_store", None)
     if store is None:
-        raise HTTPException(status_code=503, detail="Хранилище экспериментов недоступно")
-    return store
+        raise ResearchError(503, "store_unavailable", "Хранилище экспериментов недоступно")
+    return cast(ExperimentStore, store)
 
 
-def get_current_actor() -> Actor:
-    """Authentication integration point.
-
-    The authentication task replaces/overrides this dependency with JWT
-    verification. Keeping a fail-closed default prevents accidental anonymous
-    access when the router is mounted before that integration is merged.
-    """
-    raise HTTPException(status_code=401, detail="Требуется Bearer-токен")
+class ResearchError(Exception):
+    def __init__(self, status_code: int, code: str, message: str) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.payload = ErrorResponse(code=code, message=message)
 
 
-def require_editor(actor: Annotated[Actor, Depends(get_current_actor)]) -> Actor:
-    if actor.role != "editor":
-        raise HTTPException(status_code=403, detail="Недостаточно прав: требуется роль editor")
-    return actor
+async def research_error_handler(_request: Request, error: Exception) -> Response:
+    assert isinstance(error, ResearchError)
+    return Response(error.payload.model_dump_json(), error.status_code, media_type="application/json")
+
+
+Evaluator = Callable[[CreateExperiment], tuple[Experiment, list[Metric]]]
+
+
+def get_evaluator() -> Evaluator:
+    return execute_evaluation
 
 
 def get_forward_model(request: Request) -> ForwardModel:
     model = getattr(request.app.state, "forward_model", None)
     if model is None:
-        raise HTTPException(status_code=503, detail="Модель forward недоступна")
-    return model
+        raise ResearchError(503, "forward_unavailable", "Модель forward недоступна")
+    return cast(ForwardModel, model)
 
 
 @router.get(
@@ -76,7 +87,10 @@ def get_forward_model(request: Request) -> ForwardModel:
 async def service_info() -> ServiceInfo:
     return ServiceInfo(
         service="reels-router",
-        task="205: маршрут путешествия из подборки Reels",
+        task=(
+            "205: маршрут путешествия из подборки Reels. "
+            "Оценка извлечения мест и сравнение протоколов сопоставления названий."
+        ),
         track="research",
         model_ids=["glm-5.3-flash"],
         forward_modes=["saved", "live"],
@@ -87,77 +101,77 @@ async def service_info() -> ServiceInfo:
     "/experiments",
     response_model=ExperimentPage,
     summary="Список экспериментов",
-    responses={400: {"model": ErrorResponse}, 401: {"model": ErrorResponse}},
+    responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
 )
 async def list_experiments(
     store: Annotated[ExperimentStore, Depends(get_experiment_store)],
-    _actor: Annotated[Actor, Depends(get_current_actor)],
+    _actor: Annotated[Actor, Depends(get_actor)],
     dataset_version: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
-    experiment_status: Annotated[str | None, Query(alias="status")] = None,
-    kind: Annotated[str | None, Query(pattern="^(poi_eval|routing_eval)$")] = None,
+    experiment_status: Annotated[Status | None, Query(alias="status")] = None,
+    kind: Kind | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> ExperimentPage:
-    try:
-        filters = ExperimentFilters(
-            dataset_version=dataset_version,
-            status=experiment_status,
-            kind=kind,
-            limit=limit,
-            offset=offset,
-        )
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error)) from None
-    return await store.list_experiments(filters)
+    return await store.list_experiments(ExperimentFilters(
+        dataset_version=dataset_version,
+        status=experiment_status,
+        kind=kind,
+        limit=limit,
+        offset=offset,
+    ))
 
 
 @router.get(
     "/experiments/{experiment_id}/metrics",
     response_model=MetricReport,
     summary="Метрики эксперимента",
-    responses={401: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
+    responses={code: {"model": ErrorResponse} for code in (401, 404, 503)},
 )
 async def experiment_metrics(
     experiment_id: UUID,
     store: Annotated[ExperimentStore, Depends(get_experiment_store)],
-    _actor: Annotated[Actor, Depends(get_current_actor)],
+    _actor: Annotated[Actor, Depends(get_actor)],
 ) -> MetricReport:
     experiment = await store.get_experiment(experiment_id)
     if experiment is None:
-        raise HTTPException(status_code=404, detail="Эксперимент не найден")
+        raise ResearchError(404, "experiment_not_found", "Эксперимент не найден")
     metrics = await store.get_metrics(experiment_id)
     return MetricReport(experiment_id=experiment_id, metrics=metrics)
 
 
+@router.get("/experiments/compare", include_in_schema=False)
 @router.get(
-    "/experiments/compare",
+    "/models/compare",
     response_model=Comparison,
     summary="Сравнение двух экспериментов по метрике",
-    responses={400: {"model": ErrorResponse}, 401: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
+    responses={code: {"model": ErrorResponse} for code in (400, 401, 404, 503)},
 )
 async def compare_experiments(
     left_id: UUID,
     right_id: UUID,
     store: Annotated[ExperimentStore, Depends(get_experiment_store)],
-    _actor: Annotated[Actor, Depends(get_current_actor)],
+    _actor: Annotated[Actor, Depends(get_actor)],
     metric: Annotated[str, Query(min_length=1, max_length=100)] = "micro_f1",
+    split: Annotated[str, Query(min_length=1, max_length=100)] = "all",
 ) -> Comparison:
     if left_id == right_id:
-        raise HTTPException(status_code=400, detail="Для сравнения нужны два разных эксперимента")
+        raise ResearchError(400, "same_experiment", "Для сравнения нужны разные эксперименты")
 
     left_experiment = await store.get_experiment(left_id)
     right_experiment = await store.get_experiment(right_id)
     if left_experiment is None or right_experiment is None:
-        raise HTTPException(status_code=404, detail="Один или оба эксперимента не найдены")
+        raise ResearchError(404, "experiment_not_found", "Один или оба эксперимента не найдены")
+    if left_experiment.dataset_version != right_experiment.dataset_version:
+        raise ResearchError(400, "incompatible_dataset", "Версии датасета различаются")
 
     left_metrics = await store.get_metrics(left_id)
     right_metrics = await store.get_metrics(right_id)
-    left_metric = next((item for item in left_metrics if item.name == metric), None)
-    right_metric = next((item for item in right_metrics if item.name == metric), None)
+    left_metric = next((item for item in left_metrics if item.name == metric and item.split == split), None)
+    right_metric = next((item for item in right_metrics if item.name == metric and item.split == split), None)
     if left_metric is None or right_metric is None:
-        raise HTTPException(status_code=404, detail=f"Метрика {metric!r} отсутствует в одном из экспериментов")
+        raise ResearchError(404, "metric_not_found", "Метрики нет в выбранной подвыборке")
     if left_metric.unit != right_metric.unit:
-        raise HTTPException(status_code=400, detail="Нельзя сравнить метрики с разными единицами измерения")
+        raise ResearchError(400, "incompatible_units", "Единицы измерения метрик различаются")
 
     return Comparison(
         left=CompareEntry(experiment=left_experiment, metric=left_metric),
@@ -170,7 +184,7 @@ async def compare_experiments(
     response_model=ForwardResponse,
     response_model_exclude_none=True,
     summary="Извлечение мест из публикации",
-    responses={400: {"model": ErrorResponse}, 401: {"model": ErrorResponse}, 404: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 502, 503, 504)},
 )
 async def forward(
     body: Annotated[
@@ -188,19 +202,23 @@ async def forward(
             }
         ),
     ],
-    _actor: Annotated[Actor, Depends(get_current_actor)],
+    actor: Annotated[Actor, Depends(get_actor)],
     model: Annotated[ForwardModel, Depends(get_forward_model)],
 ) -> ForwardResponse:
+    if body.mode == "live" and actor.role != "editor":
+        raise AuthError(403, "forbidden", "Для живого вызова нужна роль editor")
     try:
         result = await model.forward(body)
     except KeyError:
-        raise HTTPException(status_code=404, detail="Сохранённое извлечение не найдено") from None
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error)) from None
-    except RuntimeError as error:
-        raise HTTPException(status_code=503, detail=str(error)) from None
-    if result.publication != body.publication or result.model_id != body.model_id:
-        raise HTTPException(status_code=502, detail="Модель вернула ответ для другого запроса")
+        raise ResearchError(404, "publication_not_found", "Публикация не найдена") from None
+    except TimeoutError:
+        raise ResearchError(504, "forward_timeout", "Истекло время ожидания модели") from None
+    except ForwardUnavailable:
+        raise ResearchError(503, "forward_unavailable", "Модель или входные данные недоступны") from None
+    if (result.publication, result.model_id, result.source) != (
+        body.publication, body.model_id, body.mode,
+    ):
+        raise ResearchError(502, "invalid_prediction", "Ответ модели не соответствует запросу")
     return result
 
 
@@ -208,8 +226,8 @@ async def forward(
     "/experiments",
     response_model=Experiment,
     status_code=status.HTTP_201_CREATED,
-    summary="Создать и поставить эксперимент в очередь",
-    responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    summary="Пересчитать и сохранить эксперимент",
+    responses={code: {"model": ErrorResponse} for code in (400, 401, 403, 503)},
 )
 async def create_experiment(
     body: Annotated[
@@ -228,18 +246,15 @@ async def create_experiment(
     ],
     store: Annotated[ExperimentStore, Depends(get_experiment_store)],
     actor: Annotated[Actor, Depends(require_editor)],
+    evaluate: Annotated[Evaluator, Depends(get_evaluator)],
 ) -> Experiment:
-    experiment = Experiment(
-        id=uuid4(),
-        model_id=None,
-        dataset_version=body.dataset_version,
-        dataset_sha256=None,
-        status="queued",
-        source="run",
-        config=body.config,
-        created_at=datetime.now(timezone.utc),
-    )
-    await store.save_run(experiment, [], actor.id)
+    try:
+        experiment, metrics = await run_in_threadpool(evaluate, body)
+    except ValueError as error:
+        raise ResearchError(400, "unsupported_experiment", str(error)) from None
+    except EvaluationUnavailable:
+        raise ResearchError(503, "evaluation_unavailable", "Файлы для пересчёта недоступны") from None
+    await store.save_run(experiment, metrics, actor.id)
     return experiment
 
 
@@ -247,7 +262,7 @@ async def create_experiment(
     "/experiments/{experiment_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Удалить созданный эксперимент",
-    responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 503)},
 )
 async def delete_experiment(
     experiment_id: UUID,
@@ -256,7 +271,14 @@ async def delete_experiment(
 ) -> Response:
     result = await store.delete_run(experiment_id, actor.id)
     if result == "missing":
-        raise HTTPException(status_code=404, detail="Эксперимент не найден")
+        raise ResearchError(404, "experiment_not_found", "Эксперимент не найден")
     if result == "forbidden":
-        raise HTTPException(status_code=403, detail="Нельзя удалить чужой эксперимент")
+        raise ResearchError(403, "forbidden", "Удалить можно только свой запуск")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def install_research_routes(app: FastAPI) -> None:
+    app.include_router(auth_router)
+    app.include_router(router)
+    app.add_exception_handler(AuthError, auth_error_handler)
+    app.add_exception_handler(ResearchError, research_error_handler)

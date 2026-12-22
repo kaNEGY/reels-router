@@ -14,10 +14,9 @@ from fastapi import FastAPI, Header, HTTPException, Request, Response
 from sqlalchemy.ext.asyncio import create_async_engine
 from starlette.concurrency import run_in_threadpool
 
-from .auth import AuthError, auth_error_handler, router as auth_router
 from .repository import IdempotencyConflict, InvalidSelection, InvalidStage, Repository
 from .asr_worker import handle_asr
-from .experiment_store import SQLAlchemyExperimentStore, experiment_url
+from .experiment_store import experiment_url
 from .media_worker import consume
 from .providers import OpenAICompatible
 from .routing_pilot import RoutePilotRequest, plan_confirmed_job
@@ -27,7 +26,8 @@ from .storage import Storage
 from .vlm_worker import handle_vlm
 from .llm_worker import handle_llm
 from .geo_worker import Geoapify, handle_geo
-from .experiments_api import router as experiments_router
+from .experiments_api import install_research_routes
+from .research_app import configure_research
 
 log = logging.getLogger(__name__)
 
@@ -155,7 +155,7 @@ async def lifespan(app: FastAPI):
         if geo_consumer:
             await geo_consumer.start()
         app.state.repository = Repository(pool, settings.kafka_topic_media, settings.kafka_topic_events)
-        app.state.experiment_store = SQLAlchemyExperimentStore(experiment_engine)
+        configure_research(app, settings, experiment_engine, client)
         app.state.settings = settings
         app.state.publisher = asyncio.create_task(publish_loop(app.state.repository, producer))
         app.state.coordinator = asyncio.create_task(coordinate_loop(app.state.repository, consumer,
@@ -218,9 +218,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Reels Router", lifespan=lifespan)
-app.include_router(experiments_router)
-app.include_router(auth_router)
-app.add_exception_handler(AuthError, auth_error_handler)
+install_research_routes(app)
 
 
 @app.get("/health/live")

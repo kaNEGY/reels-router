@@ -9,5 +9,24 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 plugins = ["pydantic.mypy"]
 python_version = "3.12"
 mypy_path = "src"
-files = ["src/reels_router/auth.py", "src/reels_router/experiment_contract.py"]
+files = [
+  "src/reels_router/auth.py",
+  "src/reels_router/experiment_contract.py",
+  "src/reels_router/experiment_evaluation.py",
+  "src/reels_router/experiment_forward.py",
+  "src/reels_router/experiment_store.py",
+  "src/reels_router/experiments_api.py",
+  "src/reels_router/research_app.py",
+]
 strict = true
+
+# Существующий ML-пайплайн проверяется своими тестами.
+[[tool.mypy.overrides]]
+module = [
+  "reels_router.author_advice",
+  "reels_router.multimodal",
+  "reels_router.providers",
+  "reels_router.two_stage",
+  "scripts.evaluate_dataset",
+]
+follow_imports = "silent"
