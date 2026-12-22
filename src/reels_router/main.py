@@ -13,6 +13,7 @@ from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from starlette.concurrency import run_in_threadpool
 
+from .auth import AuthError, auth_error_handler, router as auth_router
 from .repository import IdempotencyConflict, InvalidSelection, InvalidStage, Repository
 from .asr_worker import handle_asr
 from .media_worker import consume
@@ -211,6 +212,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Reels Router", lifespan=lifespan)
+app.include_router(auth_router)
+app.add_exception_handler(AuthError, auth_error_handler)
 
 
 @app.get("/health/live")

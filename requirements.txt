@@ -1,4 +1,7 @@
 fastapi==0.115.12
+PyJWT==2.15.1
+pwdlib[argon2]==0.3.0
+python-multipart==0.0.22
 uvicorn==0.34.2
 asyncpg==0.30.0
 aiokafka==0.12.0
